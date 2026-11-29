@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Nature Explorer — Ensiklopedia Biodiversitas Lahan Basah{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success px-3 py-2 mb-2">Ensiklopedia Alam Digital</span>
+        <h1 class="display-5 fw-bold">Nature Explorer</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 650px;">
+            Jelajahi keanekaragaman flora dan fauna lahan basah Kalimantan dan Indonesia. Kenali morfologi, peranan ekologis, serta status konservasi setiap spesies.
+        </p>
+    </div>
+
+    <!-- FILTER & SEARCH TOOLBAR -->
+    <div class="card card-gw p-4 mb-5 bg-white shadow-sm">
+        <form method="get" action="{% url 'explorer:index' %}">
+            <div class="row g-3 align-items-center">
+                <!-- Search bar -->
+                <div class="col-lg-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                        <input type="text" name="q" value="{{ current_q }}" class="form-control border-start-0" placeholder="Cari nama umum atau ilmiah...">
+                    </div>
+                </div>
+
+                <!-- Category Buttons -->
+                <div class="col-md-4 col-lg-3">
+                    <select name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="all" {% if current_category == 'all' %}selected{% endif %}>Semua Kategori (Flora & Fauna)</option>
+                        <option value="flora" {% if current_category == 'flora' %}selected{% endif %}>Flora Lahan Basah</option>
+                        <option value="fauna" {% if current_category == 'fauna' %}selected{% endif %}>Fauna Lahan Basah</option>
+                    </select>
+                </div>
+
+                <!-- Habitat Dropdown -->
+                <div class="col-md-4 col-lg-3">
+                    <select name="habitat" class="form-select" onchange="this.form.submit()">
+                        <option value="all" {% if current_habitat == 'all' %}selected{% endif %}>Semua Habitat</option>
+                        {% for hab in habitats %}
+                            <option value="{{ hab.slug }}" {% if current_habitat == hab.slug %}selected{% endif %}>{{ hab.name }} ({{ hab.org_count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Submit / Reset -->
+                <div class="col-md-4 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-gw-primary flex-grow-1">Filter</button>
+                    <a href="{% url 'explorer:index' %}" class="btn btn-light border" title="Reset filter"><i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i></a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- HABITAT OVERVIEW PILLS -->
+    <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom">
+        <span class="small text-muted align-self-center me-2">Jelajahi Ekosistem:</span>
+        {% for hab in habitats %}
+            <a href="{% url 'explorer:habitat_detail' hab.slug %}" class="badge py-2 px-3 text-decoration-none" style="background-color: {{ hab.color_code }}; color: #ffffff;">
+                <i data-lucide="{{ hab.icon_name }}" style="width: 14px; height: 14px; display: inline;"></i> {{ hab.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- ORGANISM GRID -->
+    <div class="row g-4 mb-5">
+        {% for org in organisms %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-gw h-100 p-4 bg-white shadow-sm d-flex flex-column justify-content-between">
+                    <div>
+                        <!-- Header badge row -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-light text-dark border">{{ org.category.name }}</span>
+                            <span class="iucn-pill iucn-{{ org.conservation_status|lower }}" title="Status IUCN">{{ org.conservation_status }} ({{ org.get_conservation_status_display }})</span>
+                        </div>
+
+                        <!-- Organism Name & Scientific -->
+                        <h4 class="fw-bold mb-0 text-dark">{{ org.name }}</h4>
+                        {% if org.local_name %}
+                            <div class="smaller text-success fw-bold">{{ org.local_name }}</div>
+                        {% endif %}
+                        <div class="small text-muted fst-italic mb-2">{{ org.scientific_name }}</div>
+
+                        <!-- Trophic badge -->
+                        <span class="trophic-pill trophic-{{ org.trophic_level }} d-inline-block mb-3">
+                            {{ org.get_trophic_level_display }}
+                        </span>
+
+                        <p class="small text-muted mb-3">{{ org.physical_characteristics|truncatewords:20 }}</p>
+                    </div>
+
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">
+                            <i data-lucide="map-pin" style="width: 14px; height: 14px; display: inline;"></i> {{ org.habitat.name }}
+                        </span>
+                        <a href="{{ org.get_absolute_url }}" class="btn btn-sm btn-gw-outline py-1 px-3">
+                            Detail Spesies &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5 bg-white rounded-3 border">
+                <i data-lucide="leaf" style="width: 48px; height: 48px; color: #a0aec0;" class="mb-3"></i>
+                <h4 class="fw-bold">Tidak ada spesies yang cocok</h4>
+                <p class="text-muted">Coba ubah kata kunci pencarian atau sesuaikan opsi filter habitat.</p>
+                <a href="{% url 'explorer:index' %}" class="btn btn-sm btn-gw-outline">Tampilkan Semua Spesies</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Pasangkan Habitat — Eco Challenge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'games:index' %}">Eco Challenge</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Pasangkan Habitat</li>
+        </ol>
+    </nav>
+
+    <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <span class="badge bg-warning-subtle text-warning fw-bold mb-1">Eco Challenge 2</span>
+                <h2 class="fw-bold mb-0">Pasangkan Organisme dengan Habitat yang Tepat</h2>
+            </div>
+            <span class="badge-gw-xp fs-6">+45 XP Maksimal</span>
+        </div>
+
+        <p class="text-muted small mb-4">
+            Pilih organisme di bawah ini, lalu klik kotak habitat lahan basah yang menjadi rumah alami bagi spesies tersebut.
+        </p>
+
+        <!-- GAME CONTAINER -->
+        <div id="gamePlayContainer">
+            <!-- ORGANISMS POOL -->
+            <div class="mb-4">
+                <h6 class="fw-bold text-dark mb-2">Spesies yang Perlu Dipasangkan:</h6>
+                <div class="d-flex flex-wrap gap-2 p-3 bg-light rounded-3 border" id="organismsPool">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- HABITAT TARGET BOXES -->
+            <h6 class="fw-bold text-dark mb-2">Pilihan Habitat Lahan Basah:</h6>
+            <div class="row g-3 mb-4" id="habitatsGrid">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- ACTION BUTTONS & FEEDBACK -->
+            <div id="habitatFeedback" class="alert alert-info d-none mb-3"></div>
+
+            <div class="d-flex gap-3">
+                <button type="button" class="btn btn-gw-primary px-4 py-2" id="checkAnswersBtn" onclick="evaluateMatches()">
+                    Periksa Jawaban Saya
+                </button>
+                <button type="button" class="btn btn-outline-secondary px-4 py-2" onclick="resetMatching()">
+                    Atur Ulang Pasangan
+                </button>
+            </div>
+        </div>
+
+        <!-- COMPLETION SUMMARY -->
+        <div id="habitatCompleteArea" class="text-center py-4 d-none">
+            <div class="p-3 bg-success-subtle text-success rounded-circle d-inline-flex mb-3">
+                <i data-lucide="check-circle-2" style="width: 56px; height: 56px;"></i>
+            </div>
+            <h2 class="display-6 fw-bold mb-1">Tantangan Habitat Selesai!</h2>
+            <div class="p-4 my-4 rounded-3 border bg-light text-center">
+                <div class="text-muted small">Skor Perolehan:</div>
+                <div class="display-6 fw-bold text-success" id="matchingScoreText">0 / 100</div>
+                <div class="badge-gw-xp fs-6 mt-2" id="matchingXpText">+0 XP</div>
+            </div>
+
+            <div id="matchingAlert" class="alert alert-success small mb-4"></div>
+
+            <div class="d-flex justify-content-center gap-3">
+                <button type="button" class="btn btn-gw-outline px-4" onclick="resetMatching()">Coba Lagi</button>
+                <a href="{% url 'games:index' %}" class="btn btn-gw-primary px-4">Daftar Game Lain</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const payload = {{ game_payload_json|safe }};
+const items = payload.items || [];
+const habitats = payload.habitats || [];
+
+let selectedOrganism = null;
+let placements = {}; // { organism_id: habitat_slug }
+
+function renderGame() {
+    const pool = document.getElementById('organismsPool');
+    pool.innerHTML = '';
+
+    items.forEach(item => {
+        if (!placements[item.id]) {
+            const card = document.createElement('div');
+            card.className = 'draggable-organism-card d-inline-flex align-items-center gap-2';
+            card.id = `org_${item.id}`;
+            card.innerHTML = `
+                <i data-lucide="${item.svg_icon || 'leaf'}" style="width: 18px; height: 18px;" class="text-success"></i>
+                <span class="small fw-bold">${item.name}</span>
+                <span class="smaller text-muted border px-1 rounded">${item.category}</span>
+            `;
+            card.onclick = () => selectOrganismForMatch(item, card);
+            pool.appendChild(card);
+        }
+    });
+
+    const grid = document.getElementById('habitatsGrid');
+    grid.innerHTML = '';
+
+    habitats.forEach(hab => {
+        const col = document.createElement('div');
+        col.className = 'col-md-6';
+        col.innerHTML = `
+            <div class="habitat-dropzone h-100" id="zone_${hab.slug}" onclick="placeInHabitat('${hab.slug}')">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="text-dark"><i data-lucide="${hab.icon_name || 'trees'}" style="width: 16px; height: 16px; display: inline;" class="text-success"></i> ${hab.name}</strong>
+                    <span class="badge" style="background-color: ${hab.color_code}; color: #ffffff;">Target Habitat</span>
+                </div>
+                <div class="placed-items-container d-flex flex-wrap gap-1" id="placed_${hab.slug}">
+                    <!-- Items placed here -->
+                </div>
+            </div>
+        `;
+        grid.appendChild(col);
+    });
+
+    // Populate already placed items into their habitat boxes
+    Object.keys(placements).forEach(orgId => {
+        const habSlug = placements[orgId];
+        const orgItem = items.find(i => i.id == orgId);
+        if (orgItem) {
+            const placedBox = document.getElementById(`placed_${habSlug}`);
+            const chip = document.createElement('span');
+            chip.className = 'badge bg-white text-dark border p-2 d-inline-flex align-items-center gap-1';
+            chip.innerHTML = `${orgItem.name} <span class="text-danger fw-bold ms-1" style="cursor: pointer;" onclick="event.stopPropagation(); unplaceOrganism(${orgItem.id})">&times;</span>`;
+            placedBox.appendChild(chip);
+        }
+    });
+
+    if (window.lucide) window.lucide.createIcons();
+}
+
+function selectOrganismForMatch(item, cardEl) {
+    document.querySelectorAll('.draggable-organism-card').forEach(c => c.style.borderColor = 'var(--gw-border)');
+    selectedOrganism = item;
+    cardEl.style.borderColor = 'var(--gw-primary)';
+    cardEl.style.backgroundColor = 'var(--gw-surface-light)';
+}
+
+function placeInHabitat(habitatSlug) {
+    if (!selectedOrganism) {
+        alert("Pilih kartu organisme terlebih dahulu di kotak atas!");
+        return;
+    }
+    placements[selectedOrganism.id] = habitatSlug;
+    selectedOrganism = null;
+    renderGame();
+}
+
+function unplaceOrganism(orgId) {
+    delete placements[orgId];
+    renderGame();
+}
+
+function resetMatching() {
+    placements = {};
+    selectedOrganism = null;
+    document.getElementById('habitatCompleteArea').classList.add('d-none');
+    document.getElementById('gamePlayContainer').classList.remove('d-none');
+    document.getElementById('habitatFeedback').classList.add('d-none');
+    renderGame();
+}
+
+function evaluateMatches() {
+    const placedCount = Object.keys(placements).length;
+    if (placedCount < items.length) {
+        alert(`Kamu baru menempatkan ${placedCount} dari ${items.length} organisme. Pasangkan semua organisme terlebih dahulu!`);
+        return;
+    }
+
+    let correctCount = 0;
+    items.forEach(item => {
+        if (placements[item.id] === item.correct_habitat_slug) {
+            correctCount++;
+        }
+    });
+
+    const score = Math.round((correctCount / items.length) * 100);
+
+    // Submit to API
+    const csrf = window.getCookie('csrftoken');
+    fetch("{% url 'games:submit_score' 'pasangkan-habitat' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            score: score,
+            max_score: 100
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById('gamePlayContainer').classList.add('d-none');
+        document.getElementById('habitatCompleteArea').classList.remove('d-none');
+        document.getElementById('matchingScoreText').innerText = `${score} / 100 (${correctCount}/${items.length} Benar)`;
+        document.getElementById('matchingXpText').innerText = `+${data.xp_awarded} XP`;
+
+        const alertBox = document.getElementById('matchingAlert');
+        if (data.xp_awarded > 0) {
+            alertBox.innerHTML = `Hebat! Kamu memperoleh <strong>+${data.xp_awarded} XP</strong>. Total XP sekarang: ${data.new_total_xp}.`;
+        } else {
+            alertBox.innerHTML = `Skor berhasil dicatat! Kamu telah mengklaim XP game ini sebelumnya.`;
+        }
+    })
+    .catch(e => {
+        console.error(e);
+        alert(`Skor: ${score}/100`);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderGame();
+});
+</script>
+{% endblock %}

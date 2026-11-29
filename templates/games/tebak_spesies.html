@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Tebak Flora & Fauna — Eco Challenge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'games:index' %}">Eco Challenge</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Tebak Flora & Fauna</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0 position-relative">
+                <!-- Header Score & Round Counter -->
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <div>
+                        <span class="badge bg-success-subtle text-success me-2">Eco Challenge 1</span>
+                        <span class="small text-muted" id="roundIndicator">Ronde 1 dari 5</span>
+                    </div>
+                    <div>
+                        <span class="badge bg-light text-dark border fs-6">Skor: <span id="currentScore" class="text-success fw-bold">0</span></span>
+                    </div>
+                </div>
+
+                <!-- GAME ACTIVE CONTAINER -->
+                <div id="gamePlayArea">
+                    <!-- Clue Card -->
+                    <div class="p-4 rounded-3 border mb-4 text-center" style="background-color: var(--gw-bg);">
+                        <div class="p-3 bg-white rounded-circle shadow-sm mx-auto mb-3 text-success d-inline-flex">
+                            <i id="clueIcon" data-lucide="leaf" style="width: 48px; height: 48px;"></i>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mb-2">
+                            <span id="clueCategory" class="badge bg-light text-dark border">Kategori</span>
+                            <span id="clueHabitat" class="badge bg-success text-white">Habitat</span>
+                        </div>
+                        <p class="text-muted small fst-italic mb-2" id="clueScientific"></p>
+                        <h5 class="fw-bold text-dark px-lg-4" id="clueText">Morfologi dan karakteristik unik spesies...</h5>
+                    </div>
+
+                    <!-- Answer Options -->
+                    <div class="d-flex flex-column gap-2 mb-4" id="answerButtonsContainer">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Immediate Feedback Box -->
+                    <div id="feedbackBox" class="p-3 rounded-3 mb-3 d-none"></div>
+
+                    <!-- Next Round Button -->
+                    <button id="nextRoundBtn" class="btn btn-gw-primary w-100 py-2 d-none" onclick="nextRound()">
+                        Lanjut ke Spesies Berikutnya &rarr;
+                    </button>
+                </div>
+
+                <!-- GAME FINISHED SUMMARY CARD -->
+                <div id="gameFinishArea" class="text-center py-4 d-none">
+                    <div class="p-3 bg-success-subtle text-success rounded-circle d-inline-flex mb-3">
+                        <i data-lucide="trophy" style="width: 56px; height: 56px;"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-1">Permainan Selesai!</h2>
+                    <p class="text-muted">Hebat! Kamu telah menyelesaikan tantangan identifikasi spesies lahan basah.</p>
+
+                    <div class="p-4 my-4 rounded-3 border bg-light">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="text-muted small">Skor Perolehan:</div>
+                                <div class="display-6 fw-bold text-success" id="finalScoreDisplay">0 / 100</div>
+                            </div>
+                            <div class="col-6 border-start">
+                                <div class="text-muted small">Hadiah XP:</div>
+                                <div class="display-6 fw-bold text-warning" id="finalXpDisplay">+0 XP</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="xpStatusAlert" class="alert alert-info small mb-4">
+                        Menyimpan progres skormu ke database...
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <button onclick="restartGame()" class="btn btn-gw-outline px-4">Mainkan Lagi</button>
+                        <a href="{% url 'games:index' %}" class="btn btn-gw-primary px-4">Daftar Game Lain</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const gameData = {{ game_payload_json|safe }};
+const rounds = gameData.rounds || [];
+let currentRoundIndex = 0;
+let totalScore = 0;
+const POINTS_PER_CORRECT = 20;
+
+function loadRound(index) {
+    if (index >= rounds.length) {
+        finishGame();
+        return;
+    }
+
+    const round = rounds[index];
+    document.getElementById('roundIndicator').innerText = `Ronde ${index + 1} dari ${rounds.length}`;
+    document.getElementById('clueCategory').innerText = round.category;
+    document.getElementById('clueHabitat').innerText = round.habitat_name;
+    document.getElementById('clueScientific').innerText = round.scientific_name;
+    document.getElementById('clueText').innerText = `"${round.clue}"`;
+
+    const iconEl = document.getElementById('clueIcon');
+    iconEl.setAttribute('data-lucide', round.svg_icon || 'leaf');
+    if (window.lucide) window.lucide.createIcons();
+
+    // Render options
+    const container = document.getElementById('answerButtonsContainer');
+    container.innerHTML = '';
+
+    round.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'game-option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(btn, opt, round.correct_name, round.ecological_role);
+        container.appendChild(btn);
+    });
+
+    const fb = document.getElementById('feedbackBox');
+    fb.className = 'p-3 rounded-3 mb-3 d-none';
+    fb.innerHTML = '';
+    document.getElementById('nextRoundBtn').classList.add('d-none');
+}
+
+function selectOption(btn, chosen, correct, role) {
+    const container = document.getElementById('answerButtonsContainer');
+    const allBtns = container.querySelectorAll('.game-option-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedbackBox');
+    fb.classList.remove('d-none');
+
+    if (chosen === correct) {
+        btn.classList.add('correct');
+        totalScore += POINTS_PER_CORRECT;
+        document.getElementById('currentScore').innerText = totalScore;
+        fb.className = 'p-3 rounded-3 mb-3 alert alert-success d-block';
+        fb.innerHTML = `<strong>Tepat Sekali!</strong> Jawabanmu benar: <strong>${correct}</strong>.<br><small class="text-muted">${role}</small>`;
+    } else {
+        btn.classList.add('incorrect');
+        // Highlight correct button
+        allBtns.forEach(b => {
+            if (b.innerText === correct) b.classList.add('correct');
+        });
+        fb.className = 'p-3 rounded-3 mb-3 alert alert-danger d-block';
+        fb.innerHTML = `<strong>Kurang Tepat!</strong> Jawaban yang benar adalah: <strong>${correct}</strong>.<br><small class="text-muted">${role}</small>`;
+    }
+
+    document.getElementById('nextRoundBtn').classList.remove('d-none');
+}
+
+function nextRound() {
+    currentRoundIndex++;
+    loadRound(currentRoundIndex);
+}
+
+function finishGame() {
+    document.getElementById('gamePlayArea').classList.add('d-none');
+    document.getElementById('gameFinishArea').classList.remove('d-none');
+
+    const maxScore = rounds.length * POINTS_PER_CORRECT;
+    document.getElementById('finalScoreDisplay').innerText = `${totalScore} / ${maxScore}`;
+
+    // Submit score via API to calculate authoritative XP
+    const csrf = window.getCookie('csrftoken');
+    fetch("{% url 'games:submit_score' 'tebak-spesies' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            score: totalScore,
+            max_score: maxScore
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        const alertBox = document.getElementById('xpStatusAlert');
+        document.getElementById('finalXpDisplay').innerText = `+${data.xp_awarded} XP`;
+
+        if (data.xp_awarded > 0) {
+            let msg = `Selamat! Kamu mendapatkan <strong>+${data.xp_awarded} XP</strong>. Total XP sekarang: ${data.new_total_xp}.`;
+            if (data.level_up) {
+                msg += ` <strong>Hebat! Kamu naik level ke Level ${data.new_level}!</strong>`;
+            }
+            alertBox.className = 'alert alert-success small mb-4';
+            alertBox.innerHTML = msg;
+        } else if (data.already_had_xp) {
+            alertBox.className = 'alert alert-info small mb-4';
+            alertBox.innerHTML = `Skor permainan berhasil dicatat! Kamu telah mengklaim XP game ini pada percobaan sebelumnya.`;
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById('xpStatusAlert').innerText = "Skor tersimpan di sesi permainanmu.";
+    });
+}
+
+function restartGame() {
+    currentRoundIndex = 0;
+    totalScore = 0;
+    document.getElementById('currentScore').innerText = 0;
+    document.getElementById('gameFinishArea').classList.add('d-none');
+    document.getElementById('gamePlayArea').classList.remove('d-none');
+    loadRound(0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadRound(0);
+});
+</script>
+{% endblock %}

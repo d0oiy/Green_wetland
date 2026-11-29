@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ mission.title }} — Eco Mission{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'missions:list' %}">Eco Mission</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ mission.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Main Mission Details -->
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-light text-dark border"><i data-lucide="{{ mission.icon_name }}" style="width: 14px; height: 14px; display: inline;"></i> {{ mission.get_category_display }}</span>
+                    <span class="badge bg-primary-subtle text-primary">Tingkat: {{ mission.get_difficulty_display }}</span>
+                    <span class="badge-gw-xp">+{{ mission.xp_reward }} XP</span>
+                </div>
+
+                <h1 class="display-6 fw-bold mb-3">{{ mission.title }}</h1>
+
+                <!-- Learning Objective -->
+                <div class="p-3 mb-4 rounded-3 bg-light border-start border-4 border-success">
+                    <h6 class="fw-bold text-success mb-1">Tujuan Karakter Lingkungan:</h6>
+                    <p class="mb-0 text-muted small">{{ mission.learning_objective }}</p>
+                </div>
+
+                <!-- Detailed Instructions -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-dark mb-2"><i data-lucide="list-checks" style="width: 20px; height: 20px; display: inline;" class="text-primary"></i> Instruksi Langkah Aksi Nyata:</h5>
+                    <div class="p-4 rounded-3 border bg-white" style="background-color: var(--gw-bg) !important;">
+                        <p class="mb-0 text-dark">{{ mission.instructions }}</p>
+                    </div>
+                </div>
+
+                <!-- SUBMISSION OR VIEW COMPLETION -->
+                {% if completion %}
+                    <div class="p-4 rounded-3 border border-success bg-success-subtle bg-opacity-25 mt-4">
+                        <div class="d-flex align-items-center gap-2 mb-3 text-success">
+                            <i data-lucide="check-circle-2" style="width: 24px; height: 24px;"></i>
+                            <h5 class="fw-bold mb-0">Kamu Telah Menyelesaikan Misi Ini!</h5>
+                        </div>
+                        <div class="mb-3">
+                            <strong class="d-block small text-dark">Tindakan Nyata yang Dilakukan:</strong>
+                            <p class="text-muted small mb-0">{{ completion.action_taken }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <strong class="d-block small text-dark">Refleksi Belajar:</strong>
+                            <p class="text-muted small mb-0">{{ completion.student_reflection }}</p>
+                        </div>
+                        <div class="small text-muted pt-2 border-top">
+                            Diselesaikan pada: <strong>{{ completion.completed_at|date:"d M Y, H:i" }}</strong> &bull; Hadiah Diperoleh: <strong>+{{ completion.xp_awarded }} XP</strong>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="p-4 rounded-3 border bg-light mt-4">
+                        <h5 class="fw-bold text-dark mb-2">Laporkan Bukti Aksi & Refleksimu:</h5>
+                        <p class="small text-muted mb-4">Ceritakan pengalamanmu saat menjalankan misi ini untuk memvalidasi penyelesaian dan menerima reward XP.</p>
+
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'missions:submit' mission.slug %}">
+                                {% csrf_token %}
+
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Ceritakan Tindakan Nyata yang Kamu Lakukan:</label>
+                                    <textarea name="action_taken" class="form-control" rows="3" required placeholder="Contoh: Saya membawa tumbler minum sendiri ke sekolah selama 3 hari berturut-turut dan tidak membeli air kemasan plastik..."></textarea>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label small fw-bold">Refleksi & Pelajaran yang Kamu Dapatkan:</label>
+                                    <textarea name="student_reflection" class="form-control" rows="3" required placeholder="Contoh: Saya menyadari bahwa kebiasaan kecil membawa botol sendiri ternyata sangat mudah dan mencegah puluhan sampah plastik menumpuk di tempat pembuangan..."></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-gw-primary w-100 py-2">
+                                    Kirim Laporan Misi & Ambil +{{ mission.xp_reward }} XP
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <p class="text-muted small mb-3">Silakan masuk ke akun siswamu untuk mengirimkan laporan misi.</p>
+                                <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-gw-primary">
+                                    Masuk Akun Siswa
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="col-lg-4">
+            <div class="card card-gw p-4 bg-white shadow-sm mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Informasi Reward</h5>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 rounded-circle bg-warning-subtle text-warning">
+                        <i data-lucide="sparkles" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Hadiah Pengalaman:</div>
+                        <h4 class="fw-bold text-success mb-0">+{{ mission.xp_reward }} XP</h4>
+                    </div>
+                </div>
+
+                {% if mission.badge_reward %}
+                    <div class="p-3 rounded-3 border bg-light">
+                        <div class="small text-muted mb-1">Membuka Lencana Terkait:</div>
+                        <strong class="d-block text-dark"><i data-lucide="{{ mission.badge_reward.icon_name }}" style="width: 16px; height: 16px; display: inline;" class="text-warning"></i> {{ mission.badge_reward.name }}</strong>
+                        <span class="smaller text-muted">{{ mission.badge_reward.description }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="p-3 rounded-3 bg-light border text-center">
+                <a href="{% url 'missions:list' %}" class="btn btn-sm btn-outline-secondary w-100">
+                    &larr; Lihat Misi Lainnya
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

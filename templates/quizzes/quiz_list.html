@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Kuis Pengetahuan Lahan Basah — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-warning-subtle text-warning fw-bold px-3 py-2 mb-2">Evaluasi Akademis Mandiri</span>
+        <h1 class="display-5 fw-bold">Knowledge Quiz</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 650px;">
+            Uji pemahaman biologis dan ekologis yang telah kamu pelajari di Wetland Academy. Kerjakan soal pilihan ganda, raih kelulusan minimal 70%, dan dapatkan XP serta lencana Quiz Champion!
+        </p>
+    </div>
+
+    <div class="row g-4">
+        {% for item in quiz_cards %}
+            <div class="col-md-6">
+                <div class="card card-gw h-100 p-4 p-md-5 bg-white shadow-sm d-flex flex-column justify-content-between border-top border-4 border-warning">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-light text-dark border">
+                                {% if item.quiz.module %}Modul {{ item.quiz.module.order }}{% else %}Evaluasi Umum{% endif %}
+                            </span>
+                            <span class="badge-gw-xp">+{{ item.quiz.xp_reward }} XP Lulus</span>
+                        </div>
+
+                        <h3 class="fw-bold mb-2">{{ item.quiz.title }}</h3>
+                        <p class="text-muted small mb-4">{{ item.quiz.description }}</p>
+
+                        <div class="p-3 bg-light rounded-3 border mb-4">
+                            <div class="row text-center g-2">
+                                <div class="col-4">
+                                    <div class="small text-muted">Jumlah Soal</div>
+                                    <strong class="text-dark">{{ item.question_count }} Butir</strong>
+                                </div>
+                                <div class="col-4 border-start border-end">
+                                    <div class="small text-muted">Batas Waktu</div>
+                                    <strong class="text-dark">{{ item.quiz.time_limit_minutes }} Menit</strong>
+                                </div>
+                                <div class="col-4">
+                                    <div class="small text-muted">Batas Lulus</div>
+                                    <strong class="text-success">&ge; {{ item.quiz.pass_percentage }}%</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        {% if item.status and item.status.has_passed %}
+                            <div class="p-2 mb-3 rounded-2 bg-success-subtle text-success d-flex justify-content-between align-items-center small">
+                                <span><i data-lucide="check-circle" style="width: 16px; height: 16px; display: inline;"></i> Status: <strong>LULUS</strong></span>
+                                <span>Skor Terbaik: <strong>{{ item.status.best_attempt.percentage }}%</strong></span>
+                            </div>
+                        {% elif item.status and item.status.attempt_count > 0 %}
+                            <div class="p-2 mb-3 rounded-2 bg-danger-subtle text-danger d-flex justify-content-between align-items-center small">
+                                <span><i data-lucide="alert-circle" style="width: 16px; height: 16px; display: inline;"></i> Belum Lulus (&lt; {{ item.quiz.pass_percentage }}%)</span>
+                                <span>Nilai: <strong>{{ item.status.best_attempt.percentage }}%</strong></span>
+                            </div>
+                        {% endif %}
+
+                        <a href="{{ item.quiz.get_absolute_url }}" class="btn btn-gw-primary w-100">
+                            {% if item.status and item.status.has_passed %}Kerjakan Ulang Kuis{% else %}Mulai Kuis Sekarang{% endif %} &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

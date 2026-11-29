@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Progres Belajar & Lencana Prestasi — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:dashboard' %}">Dashboard Siswa</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Progres & Lencana</li>
+        </ol>
+    </nav>
+
+    <!-- 1. GAMIFICATION SUMMARY HERO -->
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white shadow-sm border-0" style="background: linear-gradient(135deg, #f7fbf8 0%, var(--gw-surface-light) 100%);">
+        <div class="row align-items-center g-4">
+            <div class="col-md-7">
+                <span class="badge bg-success px-3 py-2 mb-2">Pusat Gamifikasi Siswa</span>
+                <h1 class="display-6 fw-bold mb-2">Prestasi & Riwayat Penjelajah</h1>
+                <p class="text-muted mb-0">Pantau akumulasi poin pengalaman (XP), tingkat level konservasi, serta lencana penghargaan yang berhasil kamu raih.</p>
+            </div>
+            <div class="col-md-5 text-md-end">
+                <div class="d-inline-flex flex-column align-items-md-end p-3 rounded-3 bg-white border shadow-sm">
+                    <span class="small text-muted fw-bold">TOTAL PENGALAMAN (XP)</span>
+                    <div class="display-6 fw-bold text-success">{{ progress.total_xp }} XP</div>
+                    <span class="badge bg-success-subtle text-success fs-6 mt-1">Level {{ progress.current_level }}: {{ progress.level_name }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Level Bar -->
+        <div class="mt-4 pt-3 border-top">
+            <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Kemajuan Menuju {% if level_info.is_max %}Level Maksimal{% else %}Level {{ level_info.level }}: {{ level_info.name }}{% endif %}</span>
+                <strong class="text-success">{{ level_info.percent }}%</strong>
+            </div>
+            <div class="progress-gw" style="height: 12px;">
+                <div class="progress-bar" style="width: {{ level_info.percent }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. LEVEL PROGRESSION ROADMAP -->
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white shadow-sm border-0">
+        <h3 class="fw-bold mb-4"><i data-lucide="map" style="width: 24px; height: 24px; display: inline;" class="text-primary"></i> Roadmap Jenjang Penjelajah Lahan Basah</h3>
+
+        <div class="row g-3">
+            {% for lvl in level_list %}
+                <div class="col-md">
+                    <div class="p-3 rounded-3 border text-center h-100 {% if lvl.is_current %}border-success bg-success-subtle bg-opacity-25 shadow-sm{% elif lvl.is_passed %}bg-light border-light-subtle{% else %}bg-light opacity-50{% endif %}">
+                        <div class="small fw-bold text-muted mb-1">Level {{ lvl.level }}</div>
+                        <h6 class="fw-bold mb-2 text-dark">{{ lvl.name }}</h6>
+                        <span class="badge {% if lvl.is_current %}bg-success text-white{% elif lvl.is_passed %}bg-secondary text-white{% else %}bg-light text-muted border{% endif %}">
+                            {{ lvl.min_xp }} - {{ lvl.max_xp }} XP
+                        </span>
+                        {% if lvl.is_current %}
+                            <div class="smaller text-success fw-bold mt-2"><i data-lucide="check" style="width: 14px; height: 14px; display: inline;"></i> Level Kamu Saat Ini</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 3. BADGES SHOWCASE -->
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white shadow-sm border-0">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h3 class="fw-bold mb-0"><i data-lucide="award" style="width: 24px; height: 24px; display: inline;" class="text-warning"></i> Koleksi Lencana Kehormatan</h3>
+                <span class="small text-muted">{{ earned_count }} dari {{ total_badges }} Lencana Telah Terbuka</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for item in badges_data %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-4 rounded-3 border h-100 d-flex flex-column justify-content-between {% if item.is_earned %}bg-white border-success shadow-sm{% else %}bg-light opacity-60{% endif %}">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="p-3 rounded-circle {% if item.is_earned %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-muted{% endif %}">
+                                    <i data-lucide="{{ item.badge.icon_name }}" style="width: 32px; height: 32px;"></i>
+                                </div>
+                                <span class="badge-gw-xp">+{{ item.badge.xp_bonus }} XP Bonus</span>
+                            </div>
+
+                            <h4 class="fw-bold mb-1 text-dark">{{ item.badge.name }}</h4>
+                            <p class="small text-muted mb-3">{{ item.badge.description }}</p>
+                        </div>
+
+                        <div class="pt-3 border-top smaller">
+                            {% if item.is_earned %}
+                                <span class="text-success fw-bold">
+                                    <i data-lucide="check-circle-2" style="width: 16px; height: 16px; display: inline;"></i> Terbuka pada {{ item.unlocked_at|date:"d M Y, H:i" }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">
+                                    <i data-lucide="lock" style="width: 14px; height: 14px; display: inline;"></i> Belum Terbuka (Selesaikan misinya)
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 4. XP TRANSACTION LEDGER -->
+    <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+        <h3 class="fw-bold mb-3"><i data-lucide="history" style="width: 24px; height: 24px; display: inline;" class="text-success"></i> Riwayat Lengkap Perolehan XP</h3>
+
+        {% if transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Waktu Aktivitas</th>
+                            <th>Aktivitas / Sumber</th>
+                            <th>Keterangan</th>
+                            <th class="text-end">Jumlah XP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                            <tr>
+                                <td class="small text-muted">{{ tx.created_at|date:"d M Y, H:i" }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ tx.get_source_type_display }}</span>
+                                </td>
+                                <td class="small fw-semibold text-dark">{{ tx.reason }}</td>
+                                <td class="text-end">
+                                    <span class="badge-gw-xp">+{{ tx.amount }} XP</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted small">
+                Belum ada transaksi XP yang tercatat. Selesaikan pelajaran, mainkan game, atau kerjakan kuis untuk mendapatkan XP pertamamu!
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

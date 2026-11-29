@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ organism.name }} ({{ organism.scientific_name }}) — Nature Explorer{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:landing' %}">Beranda</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'explorer:index' %}">Nature Explorer</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ organism.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 mb-5">
+        <!-- Main Profile Info -->
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-light text-dark border">{{ organism.category.name }}</span>
+                    <a href="{% url 'explorer:habitat_detail' organism.habitat.slug %}" class="badge text-decoration-none" style="background-color: {{ organism.habitat.color_code }}; color: #ffffff;">
+                        <i data-lucide="map-pin" style="width: 12px; height: 12px; display: inline;"></i> {{ organism.habitat.name }}
+                    </a>
+                    <span class="iucn-pill iucn-{{ organism.conservation_status|lower }}">Status IUCN: {{ organism.get_conservation_status_display }}</span>
+                </div>
+
+                <h1 class="display-5 fw-bold mb-0 text-dark">{{ organism.name }}</h1>
+                {% if organism.local_name %}
+                    <div class="h5 text-success fw-semibold mt-1">Nama Daerah: {{ organism.local_name }}</div>
+                {% endif %}
+                <div class="h6 text-muted fst-italic mb-3">Nama Ilmiah: {{ organism.scientific_name }}</div>
+
+                <div class="mb-4">
+                    <span class="trophic-pill trophic-{{ organism.trophic_level }} fs-6">
+                        Tingkat Trofik: {{ organism.get_trophic_level_display }}
+                    </span>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- 1. Karakteristik Fisik & Morfologi -->
+                <div class="mb-4">
+                    <h4 class="fw-bold text-dark d-flex align-items-center gap-2">
+                        <i data-lucide="eye" class="text-success" style="width: 20px; height: 20px;"></i>
+                        <span>Karakteristik Fisik & Morfologi Adaptif</span>
+                    </h4>
+                    <p class="text-muted leading-relaxed" style="font-size: 1.05rem;">
+                        {{ organism.physical_characteristics }}
+                    </p>
+                </div>
+
+                <!-- 2. Peranan Ekologis -->
+                <div class="mb-4 p-4 rounded-3 border bg-light">
+                    <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-2">
+                        <i data-lucide="network" class="text-primary" style="width: 20px; height: 20px;"></i>
+                        <span>Peranan Ekologis dalam Ekosistem Lahan Basah</span>
+                    </h5>
+                    <p class="text-muted mb-0">
+                        {{ organism.ecological_role }}
+                    </p>
+                </div>
+
+                <!-- 3. Fakta Unik & Menarik -->
+                <div class="mb-4 p-4 rounded-3 border" style="background-color: var(--gw-surface-light);">
+                    <h5 class="fw-bold text-dark d-flex align-items-center gap-2 mb-2">
+                        <i data-lucide="sparkles" class="text-warning" style="width: 20px; height: 20px;"></i>
+                        <span>Fakta Unik & Karakteristik Spesial</span>
+                    </h5>
+                    <p class="text-muted mb-0">
+                        {{ organism.interesting_facts }}
+                    </p>
+                </div>
+
+                <!-- 4. Konservasi & Ancaman -->
+                {% if organism.conservation_note %}
+                    <div class="p-4 rounded-3 border border-danger-subtle bg-danger-subtle bg-opacity-25">
+                        <h5 class="fw-bold text-danger d-flex align-items-center gap-2 mb-2">
+                            <i data-lucide="alert-triangle" style="width: 20px; height: 20px;"></i>
+                            <span>Catatan Konservasi & Ancaman Kelestarian</span>
+                        </h5>
+                        <p class="text-muted mb-0">
+                            {{ organism.conservation_note }}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar Details -->
+        <div class="col-lg-4">
+            <div class="card card-gw p-4 bg-white shadow-sm mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Ringkasan Klasifikasi</h5>
+                <ul class="list-unstyled small d-flex flex-column gap-3 mb-0">
+                    <li>
+                        <span class="text-muted d-block">Kelompok Spesies:</span>
+                        <strong>{{ organism.category.name }} Lahan Basah</strong>
+                    </li>
+                    <li>
+                        <span class="text-muted d-block">Ekosistem Utama:</span>
+                        <a href="{% url 'explorer:habitat_detail' organism.habitat.slug %}" class="fw-bold text-success">{{ organism.habitat.name }}</a>
+                    </li>
+                    <li>
+                        <span class="text-muted d-block">Peran Rantai Makanan:</span>
+                        <strong>{{ organism.get_trophic_level_display }}</strong>
+                    </li>
+                    <li>
+                        <span class="text-muted d-block">Status Perlindungan IUCN:</span>
+                        <span class="iucn-pill iucn-{{ organism.conservation_status|lower }}">{{ organism.get_conservation_status_display }}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Related in same habitat -->
+            <div class="card card-gw p-4 bg-white shadow-sm">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Spesies di Habitat yang Sama</h5>
+                <div class="d-flex flex-column gap-2">
+                    {% for rel in related_organisms %}
+                        <a href="{{ rel.get_absolute_url }}" class="p-2 rounded-2 border text-decoration-none d-flex justify-content-between align-items-center bg-light">
+                            <div>
+                                <strong class="small text-dark d-block">{{ rel.name }}</strong>
+                                <span class="smaller text-muted fst-italic">{{ rel.scientific_name }}</span>
+                            </div>
+                            <span class="badge bg-white text-muted border smaller">{{ rel.category.name }}</span>
+                        </a>
+                    {% empty %}
+                        <div class="text-muted small">Tidak ada spesies lain di habitat ini.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

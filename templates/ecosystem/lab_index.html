@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Ecosystem Lab — Laboratorium Visualisasi Ekologi{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success px-3 py-2 mb-2">Laboratorium Interaktif</span>
+        <h1 class="display-5 fw-bold">Ecosystem Lab</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 680px;">
+            Jelajahi dinamika aliran energi dan keseimbangan alam. Amati bagaimana produsen, konsumen, dan pengurai berinteraksi, serta uji dampak gangguan lingkungan pada simulasi ekosistem.
+        </p>
+    </div>
+
+    <!-- THREE PILLARS OF ECOSYSTEM LAB -->
+    <div class="row g-4 mb-5">
+        <!-- 1. Food Chain Explorer -->
+        <div class="col-lg-4">
+            <div class="card card-gw h-100 p-4 p-md-5 bg-white shadow-sm d-flex flex-column justify-content-between border-top border-4 border-success">
+                <div>
+                    <div class="p-3 bg-success-subtle text-success rounded-3 mb-3 d-inline-block">
+                        <i data-lucide="link" style="width: 32px; height: 32px;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">1. Food Chain Explorer</h3>
+                    <p class="text-muted mb-4">
+                        Pelajari rantai makanan linear dari tingkat Produsen (fotosintesis), Konsumen I (herbivora), Konsumen II (karnivora), hingga Konsumen Puncak dan Dekomposer.
+                    </p>
+                    <ul class="small text-muted ps-3 mb-4">
+                        <li>Visualisasi aliran energi 10%</li>
+                        <li>Spesies rawa & mangrove</li>
+                        <li>Peranan fungsional trofik</li>
+                    </ul>
+                </div>
+                <a href="{% url 'ecosystem:food_chain' %}" class="btn btn-gw-primary w-100">Buka Food Chain &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 2. Food Web Explorer -->
+        <div class="col-lg-4">
+            <div class="card card-gw h-100 p-4 p-md-5 bg-white shadow-sm d-flex flex-column justify-content-between border-top border-4 border-primary">
+                <div>
+                    <div class="p-3 bg-primary-subtle text-primary rounded-3 mb-3 d-inline-block">
+                        <i data-lucide="network" style="width: 32px; height: 32px;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">2. Food Web Explorer</h3>
+                    <p class="text-muted mb-4">
+                        Di alam nyata, rantai makanan saling terhubung membentuk jaring-jaring makanan kompleks. Eksplorasi interaksi predasi, perlindungan, dan kompetisi antarorganisme.
+                    </p>
+                    <ul class="small text-muted ps-3 mb-4">
+                        <li>Jaring-jaring multi-trofik</li>
+                        <li>Interaksi predasi & perlindungan</li>
+                        <li>Diagram interaktif node & link</li>
+                    </ul>
+                </div>
+                <a href="{% url 'ecosystem:food_web' %}" class="btn btn-outline-primary fw-bold w-100">Buka Food Web &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 3. Ecosystem Balance Simulation -->
+        <div class="col-lg-4">
+            <div class="card card-gw h-100 p-4 p-md-5 bg-white shadow-sm d-flex flex-column justify-content-between border-top border-4 border-warning">
+                <div>
+                    <div class="p-3 bg-warning-subtle text-warning rounded-3 mb-3 d-inline-block">
+                        <i data-lucide="sliders" style="width: 32px; height: 32px;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">3. Simulasi Keseimbangan</h3>
+                    <p class="text-muted mb-4">
+                        Laboratorium eksperimen visual dampak lingkungan: apa yang terjadi jika limbah air meningkat? Jika kubah gambut dikeringkan? Atau jika predator puncak punah?
+                    </p>
+                    <ul class="small text-muted ps-3 mb-4">
+                        <li>Slider intensitas pencemaran</li>
+                        <li>Perubahan biomassa & air</li>
+                        <li>Kesimpulan ilmiah & solusi</li>
+                    </ul>
+                </div>
+                <a href="{% url 'ecosystem:simulation' %}" class="btn btn-warning fw-bold text-dark w-100">Jalankan Simulasi &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

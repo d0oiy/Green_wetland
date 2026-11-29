@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ habitat.name }} — Habitat Lahan Basah{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:landing' %}">Beranda</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'explorer:index' %}">Nature Explorer</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ habitat.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- HABITAT BANNER -->
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white shadow-sm border-0 border-start border-5" style="border-start-color: {{ habitat.color_code }} !important;">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge" style="background-color: {{ habitat.color_code }}; color: #ffffff;">Ekosistem Lahan Basah</span>
+            <span class="badge bg-warning-subtle text-dark border">Kerentanan: {{ habitat.threat_level }}</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-3">{{ habitat.name }}</h1>
+        <p class="lead text-muted mb-4">{{ habitat.description }}</p>
+
+        <!-- Hydrological and Environmental Characteristics -->
+        <div class="p-4 rounded-3 bg-light border">
+            <h5 class="fw-bold mb-2 text-dark"><i data-lucide="droplets" class="text-primary" style="width: 20px; height: 20px; display: inline;"></i> Karakteristik Lingkungan & Kimia Air:</h5>
+            <p class="text-muted mb-0">{{ habitat.characteristics }}</p>
+        </div>
+    </div>
+
+    <!-- FLORA RESIDING HERE -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0 text-success"><i data-lucide="flower" style="width: 24px; height: 24px; display: inline;"></i> Tumbuhan Khas (Flora)</h3>
+            <span class="badge bg-light text-muted border">{{ flora|length }} Spesies</span>
+        </div>
+        <div class="row g-4">
+            {% for f in flora %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-gw h-100 p-4 bg-white shadow-sm d-flex flex-column justify-content-between">
+                        <div>
+                            <h4 class="fw-bold mb-0 text-dark">{{ f.name }}</h4>
+                            <div class="small text-muted fst-italic mb-2">{{ f.scientific_name }}</div>
+                            <span class="trophic-pill trophic-{{ f.trophic_level }} d-inline-block mb-3">{{ f.get_trophic_level_display }}</span>
+                            <p class="small text-muted mb-3">{{ f.physical_characteristics|truncatewords:16 }}</p>
+                        </div>
+                        <a href="{{ f.get_absolute_url }}" class="btn btn-sm btn-gw-outline w-100">Lihat Profil Spesies</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-muted small">Belum ada flora yang didata di habitat ini.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- FAUNA RESIDING HERE -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0 text-primary"><i data-lucide="paw-print" style="width: 24px; height: 24px; display: inline;"></i> Satwa Khas (Fauna)</h3>
+            <span class="badge bg-light text-muted border">{{ fauna|length }} Spesies</span>
+        </div>
+        <div class="row g-4">
+            {% for fa in fauna %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-gw h-100 p-4 bg-white shadow-sm d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="iucn-pill iucn-{{ fa.conservation_status|lower }}">{{ fa.conservation_status }}</span>
+                            </div>
+                            <h4 class="fw-bold mb-0 text-dark">{{ fa.name }}</h4>
+                            <div class="small text-muted fst-italic mb-2">{{ fa.scientific_name }}</div>
+                            <span class="trophic-pill trophic-{{ fa.trophic_level }} d-inline-block mb-3">{{ fa.get_trophic_level_display }}</span>
+                            <p class="small text-muted mb-3">{{ fa.physical_characteristics|truncatewords:16 }}</p>
+                        </div>
+                        <a href="{{ fa.get_absolute_url }}" class="btn btn-sm btn-gw-outline w-100">Lihat Profil Spesies</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-muted small">Belum ada fauna yang didata di habitat ini.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- FOOD CHAINS IN THIS HABITAT -->
+    {% if food_chains %}
+        <div class="mb-4">
+            <h3 class="fw-bold mb-3"><i data-lucide="link" style="width: 24px; height: 24px; display: inline;" class="text-warning"></i> Rantai Makanan di {{ habitat.name }}</h3>
+            <div class="row g-3">
+                {% for fc in food_chains %}
+                    <div class="col-md-6">
+                        <div class="card card-gw p-4 bg-white shadow-sm">
+                            <h5 class="fw-bold mb-2">{{ fc.title }}</h5>
+                            <p class="small text-muted mb-3">{{ fc.description }}</p>
+                            <a href="{% url 'ecosystem:food_chain_detail' fc.slug %}" class="btn btn-sm btn-gw-primary align-self-start">
+                                Buka Visualisasi Rantai Makanan &rarr;
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

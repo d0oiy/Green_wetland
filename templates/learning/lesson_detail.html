@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} — {{ module.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'learning:academy_index' %}">Academy</a></li>
+            <li class="breadcrumb-item"><a href="{{ module.get_absolute_url }}">Modul {{ module.order }}: {{ module.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ lesson.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Main Lesson Content -->
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+                <!-- Meta tags -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge px-3 py-2" style="background-color: {{ module.color_theme }}; color: #ffffff;">Modul {{ module.order }}</span>
+                    <span class="badge bg-light text-muted border">Pelajaran {{ lesson.order }}</span>
+                    <span class="small text-muted"><i data-lucide="clock" style="width: 14px; height: 14px; display: inline;"></i> {{ lesson.estimated_minutes }} Menit</span>
+                    <span class="badge-gw-xp">+{{ lesson.xp_reward }} XP</span>
+                    {% if is_completed %}
+                        <span class="badge bg-success-subtle text-success border border-success"><i data-lucide="check" style="width: 12px; height: 12px; display: inline;"></i> Selesai Dipelajari</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="display-6 fw-bold mb-3">{{ lesson.title }}</h1>
+
+                <!-- Introduction lead -->
+                <div class="p-3 mb-4 rounded-3 border-start border-4 border-success bg-light text-dark">
+                    <p class="lead mb-0" style="font-size: 1.1rem;">{{ lesson.introduction }}</p>
+                </div>
+
+                <!-- Main Educational HTML Content -->
+                <div class="lesson-body my-4" style="font-size: 1.05rem; line-height: 1.8;">
+                    {{ lesson.content_html|safe }}
+                </div>
+
+                <!-- Did You Know? Box -->
+                {% if lesson.did_you_know %}
+                    <div class="p-4 my-4 rounded-3 border" style="background-color: var(--gw-surface-light);">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="p-2 bg-white rounded-circle shadow-sm text-warning">
+                                <i data-lucide="lightbulb" style="width: 24px; height: 24px;"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">Tahukah Kamu?</h5>
+                                <p class="mb-0 text-muted">{{ lesson.did_you_know }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Summary Checklist -->
+                {% if lesson.summary %}
+                    <div class="p-4 my-4 rounded-3 bg-white border border-success-subtle shadow-sm">
+                        <h5 class="fw-bold text-success mb-3"><i data-lucide="check-square" style="width: 20px; height: 20px; display: inline;"></i> Rangkuman Materi Penting:</h5>
+                        <ul class="mb-0 text-dark small ps-3">
+                            {% for item in lesson.get_summary_list %}
+                                <li class="mb-2">{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <!-- Interactive In-Page Knowledge Check -->
+                {% if lesson.knowledge_question %}
+                    <div class="knowledge-check-card" id="knowledgeCheckSection">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-success text-white">Cek Pemahaman Cepat</span>
+                            <span class="text-muted small">Uji pemahamanmu sebelum menyelesaikan pelajaran</span>
+                        </div>
+                        <h5 class="fw-bold mb-3">{{ lesson.knowledge_question }}</h5>
+
+                        <div class="d-flex flex-column gap-2" id="optionsContainer">
+                            {% for opt in lesson.knowledge_options %}
+                                <button type="button" class="game-option-btn" onclick="checkLessonAnswer(this, {{ opt.correct|yesno:'true,false' }}, '{{ opt.explanation|escapejs }}')">
+                                    {{ opt.text }}
+                                </button>
+                            {% endfor %}
+                        </div>
+
+                        <div id="checkFeedbackBox" class="mt-3 p-3 rounded-3 d-none"></div>
+                    </div>
+                {% endif %}
+
+                <!-- Lesson Completion Form -->
+                <div class="mt-5 pt-4 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        {% if is_completed %}
+                            <div class="text-success fw-bold d-flex align-items-center gap-2">
+                                <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+                                <span>Kamu telah menyelesaikan pelajaran ini!</span>
+                            </div>
+                        {% else %}
+                            <div class="text-muted small">
+                                Selesaikan materi ini untuk mengklaim <strong class="text-success">+{{ lesson.xp_reward }} XP</strong> dan membuka lencana.
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'learning:complete_lesson' lesson.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-gw-primary d-inline-flex align-items-center gap-2">
+                                <i data-lucide="award" style="width: 18px; height: 18px;"></i>
+                                <span>{% if is_completed %}Tandai Selesai Kembali{% else %}Tandai Selesai & Ambil XP{% endif %}</span>
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-gw-outline">
+                            Masuk untuk Menyimpan Progres & XP
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Prev & Next Lesson Navigation -->
+                <div class="row g-3 mt-4 pt-3 border-top">
+                    <div class="col-6">
+                        {% if prev_lesson %}
+                            <a href="{{ prev_lesson.get_absolute_url }}" class="btn btn-sm btn-outline-secondary w-100 text-truncate text-start p-2">
+                                <span class="d-block smaller text-muted">&larr; Pelajaran Sebelumnya</span>
+                                <strong>{{ prev_lesson.title|truncatechars:28 }}</strong>
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="col-6 text-end">
+                        {% if next_lesson %}
+                            <a href="{{ next_lesson.get_absolute_url }}" class="btn btn-sm btn-gw-outline w-100 text-truncate text-end p-2">
+                                <span class="d-block smaller text-muted">Pelajaran Selanjutnya &rarr;</span>
+                                <strong>{{ next_lesson.title|truncatechars:28 }}</strong>
+                            </a>
+                        {% else %}
+                            <a href="{{ module.get_absolute_url }}" class="btn btn-sm btn-gw-primary w-100 p-2 text-center">
+                                Selesai Modul {{ module.order }}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Lessons Drawer -->
+        <div class="col-lg-4">
+            <div class="card card-gw p-4 bg-white shadow-sm sticky-top" style="top: 85px;">
+                <h5 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                    <span>Modul {{ module.order }}</span>
+                    <span class="badge bg-light text-muted border">{{ all_lessons|length }} Materi</span>
+                </h5>
+                <div class="list-group list-group-flush mb-4">
+                    {% for l in all_lessons %}
+                        <a href="{{ l.get_absolute_url }}" class="list-group-item list-group-item-action px-2 py-3 d-flex align-items-center justify-content-between {% if l.id == lesson.id %}active bg-success-subtle text-success fw-bold border-success{% endif %}">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-light text-dark border">{{ l.order }}</span>
+                                <span class="small">{{ l.title|truncatechars:30 }}</span>
+                            </div>
+                            {% if l.id in completed_ids %}
+                                <i data-lucide="check" class="text-success" style="width: 16px; height: 16px;"></i>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+
+                {% if module.quizzes.first %}
+                    <div class="p-3 bg-light rounded-3 border text-center">
+                        <div class="small text-muted mb-2">Evaluasi Akhir Modul</div>
+                        <a href="{% url 'quizzes:detail' module.quizzes.first.slug %}" class="btn btn-sm btn-warning w-100 fw-bold">
+                            Ikuti Kuis Modul {{ module.order }}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function checkLessonAnswer(button, isCorrect, explanation) {
+    const container = document.getElementById('optionsContainer');
+    const allButtons = container.querySelectorAll('.game-option-btn');
+    const feedbackBox = document.getElementById('checkFeedbackBox');
+
+    allButtons.forEach(btn => btn.disabled = true);
+
+    if (isCorrect) {
+        button.classList.add('correct');
+        feedbackBox.className = 'mt-3 p-3 rounded-3 alert alert-success d-block';
+        feedbackBox.innerHTML = `<strong>Tepat sekali!</strong> ${explanation}`;
+    } else {
+        button.classList.add('incorrect');
+        feedbackBox.className = 'mt-3 p-3 rounded-3 alert alert-danger d-block';
+        feedbackBox.innerHTML = `<strong>Kurang tepat.</strong> ${explanation}`;
+    }
+}
+</script>
+{% endblock %}

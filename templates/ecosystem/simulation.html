@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Simulasi Keseimbangan Ekosistem — Ecosystem Lab{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ecosystem:lab_index' %}">Ecosystem Lab</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Simulasi Keseimbangan</li>
+        </ol>
+    </nav>
+
+    <!-- HEADER & SCENARIO SELECTOR -->
+    <div class="card card-gw p-4 mb-4 bg-white shadow-sm border-0">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+                <span class="badge bg-warning-subtle text-warning fw-bold mb-2">Laboratorium Interaktif</span>
+                <h1 class="display-6 fw-bold mb-1">{{ active_scenario.title }}</h1>
+                <p class="text-muted small mb-0">{{ active_scenario.description }}</p>
+            </div>
+            <div class="col-lg-5 text-lg-end">
+                <label class="small text-muted fw-bold d-block mb-1">Pilih Skenario Masalah Lingkungan:</label>
+                <div class="btn-group-vertical w-100">
+                    {% for sc in scenarios %}
+                        <a href="{% url 'ecosystem:simulation_detail' sc.slug %}" class="btn btn-sm text-start py-2 {% if sc.id == active_scenario.id %}btn-gw-primary{% else %}btn-outline-secondary{% endif %}">
+                            {{ sc.title }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIMULATION WORKBENCH -->
+    <div class="row g-4 mb-5">
+        <!-- Interactive Controls & Gauges -->
+        <div class="col-lg-7">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+                <h4 class="fw-bold mb-2 text-dark">{{ active_scenario.question_prompt }}</h4>
+                <p class="small text-muted mb-4">Geser slider intensitas di bawah ini untuk melihat reaksi rantai makanan secara real-time.</p>
+
+                <!-- INTENSITY SLIDER -->
+                <div class="p-4 rounded-3 border bg-light mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label for="simulationSlider" class="fw-bold text-dark">Intensitas Gangguan Ekologis:</label>
+                        <span id="sliderValueText" class="badge bg-danger fs-6 px-3 py-1">0% (Kondisi Alami)</span>
+                    </div>
+                    <input type="range" class="form-range" min="0" max="100" step="1" value="0" id="simulationSlider" oninput="updateSimulation(this.value)">
+                    <div class="d-flex justify-content-between smaller text-muted mt-1">
+                        <span>Alami (0%)</span>
+                        <span>Ringan (30%)</span>
+                        <span>Sedang (65%)</span>
+                        <span>Kritis (100%)</span>
+                    </div>
+                </div>
+
+                <!-- LIVE GAUGES BARS -->
+                <h5 class="fw-bold mb-3 text-dark">Dampak terhadap Parameter Ekosistem:</h5>
+
+                <!-- 1. Water / Soil Quality -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="fw-semibold text-muted"><i data-lucide="droplet" style="width: 14px; height: 14px; display: inline;" class="text-primary"></i> Mutu Air & Oksigen Terlarut (DO)</span>
+                        <span id="valWater" class="fw-bold text-primary">95%</span>
+                    </div>
+                    <div class="progress-gw" style="height: 12px;">
+                        <div id="barWater" class="progress-bar bg-primary" style="width: 95%;"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Producers (Flora) -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="fw-semibold text-muted"><i data-lucide="sprout" style="width: 14px; height: 14px; display: inline;" class="text-success"></i> Kesehatan Produsen (Teratai & Purun)</span>
+                        <span id="valProducer" class="fw-bold text-success">100%</span>
+                    </div>
+                    <div class="progress-gw" style="height: 12px;">
+                        <div id="barProducer" class="progress-bar bg-success" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Primary Consumers -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="fw-semibold text-muted"><i data-lucide="footprints" style="width: 14px; height: 14px; display: inline;" class="text-warning"></i> Populasi Herbivora / Konsumen I</span>
+                        <span id="valConsumer1" class="fw-bold text-warning">100%</span>
+                    </div>
+                    <div class="progress-gw" style="height: 12px;">
+                        <div id="barConsumer1" class="progress-bar bg-warning" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Apex Predators -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="fw-semibold text-muted"><i data-lucide="shield-alert" style="width: 14px; height: 14px; display: inline;" class="text-danger"></i> Populasi Predator Puncak (Haruan / Buaya)</span>
+                        <span id="valApex" class="fw-bold text-danger">95%</span>
+                    </div>
+                    <div class="progress-gw" style="height: 12px;">
+                        <div id="barApex" class="progress-bar bg-danger" style="width: 95%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Ecological Diagnostic Card -->
+        <div class="col-lg-5">
+            <div class="card card-gw p-4 bg-white shadow-sm border-0 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge bg-info-subtle text-info fw-bold mb-2">Diagnosis Ekologis Dinamis</span>
+                    <h4 class="fw-bold mb-3">Status Komunitas Rawa:</h4>
+
+                    <div id="statusAlertBox" class="p-3 rounded-3 alert alert-success mb-4">
+                        <strong id="statusTitle">Kondisi Alami (0%)</strong>
+                        <p id="statusDesc" class="small mb-0 mt-1">Ekosistem sangat seimbang. Air jernih beroksigen tinggi, ikan haruan dan teratai berkembang optimal.</p>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <h6 class="fw-bold text-dark mb-1"><i data-lucide="book-open" style="width: 16px; height: 16px; display: inline;" class="text-success"></i> Kesimpulan Sains Edukatif:</h6>
+                        <p class="small text-muted mb-0">{{ active_scenario.educational_conclusion }}</p>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-top text-center">
+                    <a href="{% url 'quizzes:list' %}" class="btn btn-sm btn-gw-primary w-100">
+                        Uji Pemahaman di Kuis Lahan Basah &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const simData = {{ matrix_json|safe }};
+
+function updateSimulation(val) {
+    const intVal = parseInt(val);
+    const sliderLabel = document.getElementById('sliderValueText');
+    const barWater = document.getElementById('barWater');
+    const valWater = document.getElementById('valWater');
+    const barProducer = document.getElementById('barProducer');
+    const valProducer = document.getElementById('valProducer');
+    const barConsumer1 = document.getElementById('barConsumer1');
+    const valConsumer1 = document.getElementById('valConsumer1');
+    const barApex = document.getElementById('barApex');
+    const valApex = document.getElementById('valApex');
+    const statusBox = document.getElementById('statusAlertBox');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusDesc = document.getElementById('statusDesc');
+
+    // Find nearest or interpolated state in simulation matrix
+    const levels = (simData && simData.levels) ? simData.levels : [];
+    if (!levels.length) return;
+
+    let match = levels[0];
+    for (let i = 0; i < levels.length; i++) {
+        if (intVal >= levels[i].percent) {
+            match = levels[i];
+        }
+    }
+
+    sliderLabel.innerText = `${intVal}% (${match.label})`;
+
+    // Update gauge values
+    valWater.innerText = `${match.water_quality}%`;
+    barWater.style.width = `${match.water_quality}%`;
+
+    valProducer.innerText = `${match.producer_health}%`;
+    barProducer.style.width = `${match.producer_health}%`;
+
+    valConsumer1.innerText = `${match.primary_consumer}%`;
+    barConsumer1.style.width = `${Math.min(100, match.primary_consumer)}%`;
+
+    valApex.innerText = `${match.apex_population}%`;
+    barApex.style.width = `${match.apex_population}%`;
+
+    // Status alert formatting
+    statusTitle.innerText = match.label;
+    statusDesc.innerText = match.status_text;
+
+    if (intVal <= 30) {
+        statusBox.className = 'p-3 rounded-3 alert alert-success mb-4';
+    } else if (intVal <= 65) {
+        statusBox.className = 'p-3 rounded-3 alert alert-warning mb-4';
+    } else {
+        statusBox.className = 'p-3 rounded-3 alert alert-danger mb-4';
+    }
+}
+</script>
+{% endblock %}

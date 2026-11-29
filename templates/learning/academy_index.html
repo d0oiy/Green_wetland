@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Wetland Academy — Modul Pembelajaran{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success px-3 py-2 mb-2">Kurikulum Lahan Basah SMP</span>
+        <h1 class="display-5 fw-bold">Wetland Academy</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 680px;">
+            Jelajahi empat modul pembelajaran terstruktur. Pelajari karakteristik unik ekosistem perairan, keajaiban flora hidrofit, satwa endemik Kalimantan, serta aksi nyata konservasi lingkungan.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        {% for item in modules_data %}
+            <div class="col-md-6">
+                <div class="card card-gw h-100 p-4 p-lg-5 bg-white shadow-sm d-flex flex-column justify-content-between border-top border-4" style="border-top-color: {{ item.module.color_theme }} !important;">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge px-3 py-2 rounded-pill" style="background-color: {{ item.module.color_theme }}; color: #ffffff;">Modul {{ item.module.order }}</span>
+                            <i data-lucide="{{ item.module.icon }}" style="width: 32px; height: 32px; color: {{ item.module.color_theme }};"></i>
+                        </div>
+                        <h3 class="fw-bold mb-2">{{ item.module.title }}</h3>
+                        <p class="text-muted mb-4">{{ item.module.short_description }}</p>
+
+                        <!-- Progress Bar -->
+                        <div class="mb-4 p-3 rounded-3 bg-light border">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="text-muted"><i data-lucide="book-check" style="width: 14px; height: 14px; display: inline;"></i> {{ item.total_lessons }} Pelajaran Interaktif</span>
+                                <span class="fw-bold text-success">{{ item.percent }}% Selesai</span>
+                            </div>
+                            <div class="progress-gw" style="height: 8px;">
+                                <div class="progress-bar" style="width: {{ item.percent }}%; background-color: {{ item.module.color_theme }};"></div>
+                            </div>
+                        </div>
+
+                        <!-- Objectives Snippet -->
+                        <div class="small mb-4">
+                            <strong class="d-block mb-1 text-dark">Tujuan Pembelajaran:</strong>
+                            <ul class="text-muted ps-3 mb-0">
+                                {% for obj in item.module.get_objectives_list|slice:":3" %}
+                                    <li>{{ obj }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <a href="{{ item.module.get_absolute_url }}" class="btn btn-gw-primary flex-grow-1">Mulai Belajar Modul</a>
+                        {% if item.module.quizzes.first %}
+                            <a href="{% url 'quizzes:detail' item.module.quizzes.first.slug %}" class="btn btn-gw-outline" title="Kuis Modul">
+                                <i data-lucide="help-circle" style="width: 18px; height: 18px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

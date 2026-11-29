@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Eco Challenge — Mini Games Edukasi Lahan Basah{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success px-3 py-2 mb-2">Tantangan Sains Interaktif</span>
+        <h1 class="display-5 fw-bold">Eco Challenge: Mini Games</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 650px;">
+            Mainkan permainan edukasi interaktif untuk mengasah pengetahuan alammu. Dapatkan skor tertinggi, kumpulkan hadiah XP, dan raih lencana kehormatan!
+        </p>
+    </div>
+
+    <div class="row g-4">
+        {% for card in game_cards %}
+            <div class="col-md-4">
+                <div class="card card-gw h-100 p-4 p-md-5 bg-white shadow-sm d-flex flex-column justify-content-between border-top border-4 border-success">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-light text-muted border">Game {{ card.game.order }}</span>
+                            <span class="badge-gw-xp">+{{ card.game.xp_reward }} XP Maksimal</span>
+                        </div>
+
+                        <div class="p-3 bg-success-subtle text-success rounded-3 mb-3 d-inline-block">
+                            <i data-lucide="{{ card.game.icon_name }}" style="width: 32px; height: 32px;"></i>
+                        </div>
+
+                        <h3 class="fw-bold mb-2">{{ card.game.title }}</h3>
+                        <p class="text-muted small mb-3">{{ card.game.description }}</p>
+
+                        <div class="p-3 bg-light rounded-3 border mb-4">
+                            <strong class="d-block smaller text-dark mb-1">Cara Bermain:</strong>
+                            <p class="smaller text-muted mb-0">{{ card.game.instructions }}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        {% if card.best_attempt %}
+                            <div class="p-2 mb-3 rounded-2 bg-success-subtle text-success d-flex justify-content-between align-items-center small">
+                                <span><i data-lucide="trophy" style="width: 14px; height: 14px; display: inline;"></i> Skor Tertinggimu:</span>
+                                <strong>{{ card.best_attempt.score }}/{{ card.best_attempt.max_score }} (+{{ card.best_attempt.xp_awarded }} XP)</strong>
+                            </div>
+                        {% endif %}
+
+                        <a href="{{ card.game.get_absolute_url }}" class="btn btn-gw-primary w-100">
+                            {% if card.best_attempt %}Mainkan Lagi{% else %}Mulai Mainkan Game{% endif %} &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

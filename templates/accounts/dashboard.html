@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Siswa — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- 1. HEADER WELCOME BANNER -->
+    <div class="card card-gw p-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #f4f8f5 0%, var(--gw-surface-light) 100%);">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 bg-white rounded-circle border shadow-sm text-success">
+                        <i data-lucide="user" style="width: 36px; height: 36px;"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Selamat Datang Kembali,</div>
+                        <h2 class="fw-bold mb-0">{{ user.get_display_name }}</h2>
+                        <div class="small text-muted mt-1">
+                            <span class="me-2"><i data-lucide="school" style="width: 14px; height: 14px; display: inline;"></i> {{ user.school_name }}</span>
+                            <span><i data-lucide="bookmark" style="width: 14px; height: 14px; display: inline;"></i> {{ user.get_grade_level_display }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+                <div class="d-inline-flex flex-column align-items-md-end bg-white p-3 rounded-3 border shadow-sm">
+                    <span class="small text-muted fw-bold text-uppercase">Tingkat Penjelajah</span>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        <span class="badge bg-success px-2 py-1">Level {{ progress.current_level }}</span>
+                        <strong class="brand-font" style="font-size: 1.15rem;">{{ progress.level_name }}</strong>
+                    </div>
+                    <div class="badge-gw-xp mt-2 fs-6">
+                        <i data-lucide="sparkles" style="width: 14px; height: 14px; display: inline;"></i>
+                        {{ progress.total_xp }} Total XP
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Progress Bar -->
+        <div class="mt-4 pt-3 border-top">
+            <div class="d-flex justify-content-between align-items-center small mb-1">
+                <span class="text-muted">Progres Menuju {% if level_info.is_max %}Level Maksimal!{% else %}Level {{ level_info.level }}: <strong>{{ level_info.name }}</strong>{% endif %}</span>
+                <span class="fw-bold text-success">{{ level_info.percent }}%</span>
+            </div>
+            <div class="progress-gw">
+                <div class="progress-bar" role="progressbar" style="width: {{ level_info.percent }}%;" aria-valuenow="{{ level_info.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            {% if not level_info.is_max %}
+                <div class="smaller text-muted mt-1">Butuh <strong>{{ level_info.xp_needed }} XP lagi</strong> untuk mencapai ambang {{ level_info.threshold }} XP.</div>
+            {% else %}
+                <div class="smaller text-success mt-1">Luar biasa! Kamu telah mencapai gelar tertinggi: <strong>Eco Champion</strong>!</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 2. RECOMMENDED LESSON HERO CARD -->
+    {% if recommended_next_lesson %}
+        <div class="card card-gw p-4 mb-4 border-start border-4 border-success bg-white shadow-sm">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="badge bg-success-subtle text-success mb-2">Rekomendasi Pelajaran Berikutnya</span>
+                    <h4 class="fw-bold mb-1">{{ recommended_next_lesson.module.title }} &rsaquo; {{ recommended_next_lesson.title }}</h4>
+                    <p class="text-muted small mb-0">{{ recommended_next_lesson.introduction|truncatewords:24 }}</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ recommended_next_lesson.get_absolute_url }}" class="btn btn-gw-primary d-inline-flex align-items-center gap-2">
+                        <span>Lanjutkan Belajar</span>
+                        <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-4 mb-4">
+        <!-- 3. LEARNING MODULES PROGRESS -->
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 bg-white h-100 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-0">Kemajuan Belajar Siswa</h4>
+                        <div class="text-muted small">Menyelesaikan {{ completed_lessons_count }} dari {{ total_lessons }} pelajaran ({{ overall_learning_percent }}% selesai)</div>
+                    </div>
+                    <a href="{% url 'learning:academy_index' %}" class="btn btn-sm btn-gw-outline">Semua Modul</a>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    {% for m_stat in modules_stats %}
+                        <div class="p-3 rounded-3 border bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge" style="background-color: {{ m_stat.module.color_theme }}; color: #ffffff;">Modul {{ m_stat.module.order }}</span>
+                                    <strong class="small">{{ m_stat.module.title }}</strong>
+                                </div>
+                                <span class="small fw-bold text-success">{{ m_stat.completed }}/{{ m_stat.total }} Selesai ({{ m_stat.percent }}%)</span>
+                            </div>
+                            <div class="progress-gw" style="height: 8px;">
+                                <div class="progress-bar" style="width: {{ m_stat.percent }}%; background-color: {{ m_stat.module.color_theme }};"></div>
+                            </div>
+                            <div class="text-end mt-2">
+                                <a href="{% url 'learning:module_detail' m_stat.module.slug %}" class="smaller text-success fw-bold">Buka Modul &rarr;</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. BADGES PREVIEW -->
+        <div class="col-lg-4">
+            <div class="card card-gw p-4 bg-white h-100 shadow-sm d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0">Lencana Prestasi</h4>
+                        <span class="badge bg-success-subtle text-success">{{ earned_badge_count }}/{{ total_badge_count }} Terbuka</span>
+                    </div>
+                    <p class="small text-muted mb-3">Kumpulkan seluruh 6 lencana kehormatan konservasi ekosistem lahan basah.</p>
+
+                    <div class="row g-2 mb-3">
+                        {% for item in badge_list %}
+                            <div class="col-4 text-center">
+                                <div class="p-2 rounded-3 border {% if item.is_earned %}bg-light border-success text-success{% else %}bg-light text-muted opacity-50{% endif %}" title="{{ item.badge.name }}: {{ item.badge.description }}">
+                                    <i data-lucide="{{ item.badge.icon_name }}" style="width: 28px; height: 28px;"></i>
+                                    <div class="smaller fw-bold mt-1 text-truncate">{{ item.badge.name }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <a href="{% url 'gamification:hub' %}" class="btn btn-sm btn-gw-outline w-100 mt-2">
+                    Buka Riwayat XP & Lencana
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. RECENT ACTIVITIES & PERFORMANCE TABS -->
+    <div class="row g-4">
+        <!-- Recent Quizzes -->
+        <div class="col-md-6">
+            <div class="card card-gw p-4 bg-white h-100 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i data-lucide="help-circle" style="width: 18px; height: 18px; display: inline;" class="text-warning"></i> Hasil Kuis Terakhir</h5>
+                    <a href="{% url 'quizzes:list' %}" class="small text-success">Daftar Kuis</a>
+                </div>
+
+                {% if recent_quizzes %}
+                    <div class="list-group list-group-flush">
+                        {% for attempt in recent_quizzes %}
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small">{{ attempt.quiz.title }}</div>
+                                    <span class="smaller text-muted">{{ attempt.completed_at|date:"d M Y, H:i" }}</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if attempt.passed %}bg-success{% else %}bg-danger{% endif %} me-1">{{ attempt.percentage }}%</span>
+                                    <a href="{% url 'quizzes:result' attempt.id %}" class="btn btn-sm btn-light border py-0 px-2 smaller">Review</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">
+                        Belum ada kuis yang dikerjakan. <a href="{% url 'quizzes:list' %}" class="text-success fw-bold">Mulai kuis pertamamu</a>!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent XP Activity Log -->
+        <div class="col-md-6">
+            <div class="card card-gw p-4 bg-white h-100 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i data-lucide="history" style="width: 18px; height: 18px; display: inline;" class="text-primary"></i> Aktivitas & Perolehan XP</h5>
+                    <span class="small text-muted">{{ recent_xp|length }} Terbaru</span>
+                </div>
+
+                {% if recent_xp %}
+                    <div class="list-group list-group-flush">
+                        {% for tx in recent_xp %}
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small fw-semibold">{{ tx.reason }}</div>
+                                    <span class="smaller text-muted">{{ tx.created_at|date:"d M Y, H:i" }}</span>
+                                </div>
+                                <span class="badge-gw-xp">+{{ tx.amount }} XP</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted small">
+                        Belum ada riwayat aktivitas XP tercatat.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

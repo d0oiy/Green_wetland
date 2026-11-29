@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Masuk — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-success-subtle text-success mb-2">
+                        <i data-lucide="compass" style="width: 32px; height: 32px;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Masuk Eksplorer</h3>
+                    <p class="text-muted small">Lanjutkan petualangan konservasi dan kumpulkan XP belajarmu.</p>
+                </div>
+
+                <form method="post" action="{% url 'accounts:login' %}">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger small py-2">
+                            Nama pengguna atau kata sandi tidak cocok. Silakan coba kembali.
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label small fw-bold">Nama Pengguna (Username)</label>
+                        <input type="text" name="username" class="form-control" id="id_username" required autofocus placeholder="Masukkan username">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label small fw-bold">Kata Sandi (Password)</label>
+                        <input type="password" name="password" class="form-control" id="id_password" required placeholder="Masukkan kata sandi">
+                    </div>
+
+                    <button type="submit" class="btn btn-gw-primary w-100 py-2 mb-3">
+                        Masuk ke Dashboard
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        Belum memiliki akun siswa? <a href="{% url 'accounts:register' %}" class="fw-bold text-success">Daftar sekarang</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

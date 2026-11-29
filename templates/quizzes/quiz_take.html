@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Mengerjakan: {{ quiz.title }} — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header bar with Quiz title & Question Tracker -->
+            <div class="card card-gw p-3 mb-4 bg-white shadow-sm border-0 sticky-top" style="top: 80px; z-index: 10;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-warning-subtle text-dark me-2">Kuis</span>
+                        <strong class="text-dark">{{ quiz.title }}</strong>
+                    </div>
+                    <div class="small text-muted">
+                        Total: <strong>{{ total_questions }} Soal</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Submission Form -->
+            <form method="post" action="{% url 'quizzes:submit' quiz.slug %}" id="quizForm">
+                {% csrf_token %}
+
+                {% for q in questions %}
+                    <div class="card card-gw p-4 p-md-5 mb-4 bg-white shadow-sm border-0 question-card" id="q_card_{{ q.id }}">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-light text-dark border px-3 py-2 fs-6">Soal No. {{ q.order }} dari {{ total_questions }}</span>
+                            <span class="small text-muted">{{ q.points }} Poin</span>
+                        </div>
+
+                        <h4 class="fw-bold mb-4 text-dark" style="line-height: 1.5;">{{ q.text }}</h4>
+
+                        <div class="d-flex flex-column gap-3">
+                            {% for opt in q.options.all %}
+                                <label class="p-3 rounded-3 border d-flex align-items-start gap-3 bg-light option-label" style="cursor: pointer; transition: all 0.15s ease;">
+                                    <input type="radio" name="question_{{ q.id }}" value="{{ opt.id }}" class="form-check-input mt-1" required>
+                                    <div class="flex-grow-1">
+                                        <span class="text-dark">{{ opt.text }}</span>
+                                    </div>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Submission Controls -->
+                <div class="card card-gw p-4 bg-white shadow-sm border-0 text-center mb-5">
+                    <h5 class="fw-bold mb-2">Sudah Memeriksa Semua Jawaban?</h5>
+                    <p class="small text-muted mb-4">Pastikan setiap nomor soal telah kamu jawab sebelum mengirimkan hasil evaluasi.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-gw-primary btn-lg px-5">
+                            Kirim Jawaban Kuis Saya
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Add visual highlight when an option radio is selected
+    const radioInputs = document.querySelectorAll('input[type="radio"]');
+    radioInputs.forEach(radio => {
+        radio.addEventListener('change', function () {
+            const card = this.closest('.question-card');
+            card.querySelectorAll('.option-label').forEach(lbl => {
+                lbl.style.borderColor = 'var(--gw-border)';
+                lbl.style.backgroundColor = 'var(--gw-bg)';
+            });
+            const parentLabel = this.closest('.option-label');
+            parentLabel.style.borderColor = 'var(--gw-primary)';
+            parentLabel.style.backgroundColor = '#f0f7f2';
+        });
+    });
+});
+</script>
+{% endblock %}

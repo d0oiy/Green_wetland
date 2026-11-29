@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar Siswa Baru — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex p-3 rounded-circle bg-success-subtle text-success mb-2">
+                        <i data-lucide="user-plus" style="width: 32px; height: 32px;"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Daftar Akun Siswa Baru</h3>
+                    <p class="text-muted small">Bergabunglah dalam komunitas penjaga ekosistem lahan basah Indonesia.</p>
+                </div>
+
+                <form method="post" action="{% url 'accounts:register' %}">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small py-2">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.username.label }}</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.full_name.label }}</label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}<div class="text-danger small">{{ form.full_name.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-bold">{{ form.school_name.label }}</label>
+                            {{ form.school_name }}
+                            {% if form.school_name.errors %}<div class="text-danger small">{{ form.school_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold">{{ form.grade_level.label }}</label>
+                            {{ form.grade_level }}
+                            {% if form.grade_level.errors %}<div class="text-danger small">{{ form.grade_level.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">{{ form.avatar_preset.label }}</label>
+                        {{ form.avatar_preset }}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.password1.label }}</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.password2.label }}</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gw-primary w-100 py-2 mb-3">
+                        Mulai Petualangan Belajar
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        Sudah punya akun? <a href="{% url 'accounts:login' %}" class="fw-bold text-success">Masuk di sini</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

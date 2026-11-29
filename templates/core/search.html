@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Hasil Pencarian — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="fw-bold mb-4">Pencarian Global Green Wetland</h2>
+
+            <!-- Search Form -->
+            <form method="get" action="{% url 'core:search' %}" class="mb-5">
+                <div class="input-group input-group-lg shadow-sm">
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Cari flora, fauna, modul materi, kuis, atau misi..." aria-label="Cari materi">
+                    <button class="btn btn-gw-primary" type="submit">
+                        <i data-lucide="search" style="width: 20px; height: 20px; display: inline;"></i> Cari
+                    </button>
+                </div>
+            </form>
+
+            {% if query %}
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <h5 class="text-muted mb-0">Menemukan <strong>{{ total_results }}</strong> hasil untuk: <span class="text-success fst-italic">"{{ query }}"</span></h5>
+                </div>
+
+                {% if total_results == 0 %}
+                    <div class="text-center py-5 bg-white rounded-3 border">
+                        <i data-lucide="search-x" style="width: 48px; height: 48px; color: #a0aec0;" class="mb-3"></i>
+                        <h4 class="fw-bold">Tidak ada hasil yang ditemukan</h4>
+                        <p class="text-muted">Coba gunakan kata kunci lain seperti "bekantan", "purun", "gambut", "mangrove", atau "rantai makanan".</p>
+                    </div>
+                {% else %}
+                    <!-- Organisms -->
+                    {% if organisms %}
+                        <div class="mb-4">
+                            <h4 class="fw-bold text-success mb-3"><i data-lucide="leaf" style="width: 20px; height: 20px; display: inline;"></i> Spesies Flora & Fauna ({{ organisms|length }})</h4>
+                            <div class="row g-3">
+                                {% for org in organisms %}
+                                    <div class="col-md-6">
+                                        <div class="card card-gw p-3 h-100 bg-white">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <span class="badge bg-light text-dark border">{{ org.category.name }}</span>
+                                                    <h5 class="fw-bold mt-1 mb-0">{{ org.name }}</h5>
+                                                    <div class="text-muted small fst-italic">{{ org.scientific_name }}</div>
+                                                </div>
+                                                <a href="{% url 'explorer:organism_detail' org.slug %}" class="btn btn-sm btn-gw-outline align-self-start">Lihat</a>
+                                            </div>
+                                            <p class="small text-muted mt-2 mb-0">{{ org.physical_characteristics|truncatewords:15 }}</p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Lessons -->
+                    {% if lessons %}
+                        <div class="mb-4">
+                            <h4 class="fw-bold text-primary mb-3"><i data-lucide="book-open" style="width: 20px; height: 20px; display: inline;"></i> Materi Pembelajaran ({{ lessons|length }})</h4>
+                            <div class="list-group shadow-sm">
+                                {% for les in lessons %}
+                                    <a href="{{ les.get_absolute_url }}" class="list-group-item list-group-item-action p-3">
+                                        <div class="d-flex w-100 justify-content-between align-items-center">
+                                            <h6 class="mb-1 fw-bold text-success">{{ les.module.title }} &rsaquo; {{ les.title }}</h6>
+                                            <small class="badge bg-success-subtle text-success">+{{ les.xp_reward }} XP</small>
+                                        </div>
+                                        <p class="mb-1 text-muted small">{{ les.introduction|truncatewords:20 }}</p>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Quizzes -->
+                    {% if quizzes %}
+                        <div class="mb-4">
+                            <h4 class="fw-bold text-warning mb-3"><i data-lucide="help-circle" style="width: 20px; height: 20px; display: inline;"></i> Kuis Pemahaman ({{ quizzes|length }})</h4>
+                            <div class="list-group shadow-sm">
+                                {% for q in quizzes %}
+                                    <a href="{% url 'quizzes:detail' q.slug %}" class="list-group-item list-group-item-action p-3">
+                                        <div class="d-flex w-100 justify-content-between align-items-center">
+                                            <h6 class="mb-1 fw-bold">{{ q.title }}</h6>
+                                            <small class="badge bg-warning-subtle text-warning">+{{ q.xp_reward }} XP</small>
+                                        </div>
+                                        <p class="mb-1 text-muted small">{{ q.description }}</p>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Missions -->
+                    {% if missions %}
+                        <div class="mb-4">
+                            <h4 class="fw-bold" style="color: #B26E3A;"><i data-lucide="shield-check" style="width: 20px; height: 20px; display: inline;"></i> Eco Missions ({{ missions|length }})</h4>
+                            <div class="list-group shadow-sm">
+                                {% for m in missions %}
+                                    <a href="{% url 'missions:detail' m.slug %}" class="list-group-item list-group-item-action p-3">
+                                        <div class="d-flex w-100 justify-content-between align-items-center">
+                                            <h6 class="mb-1 fw-bold">{{ m.title }}</h6>
+                                            <small class="badge-gw-xp">+{{ m.xp_reward }} XP</small>
+                                        </div>
+                                        <p class="mb-1 text-muted small">{{ m.learning_objective }}</p>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

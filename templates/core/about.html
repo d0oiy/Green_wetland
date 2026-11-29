@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Tentang Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:landing' %}">Beranda</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Tentang Proyek</li>
+                </ol>
+            </nav>
+
+            <span class="badge bg-success-subtle text-success px-3 py-2 mb-2">Visi & Pedagogi Digital</span>
+            <h1 class="display-5 fw-bold mb-3">Tentang GREEN WETLAND</h1>
+            <p class="lead text-muted mb-4">
+                Platform pembelajaran digital interaktif yang dirancang untuk menjembatani sains ekologi lahan basah dengan pengalaman belajar eksploratif bagi siswa Sekolah Menengah Pertama (SMP) di Indonesia.
+            </p>
+
+            <div class="card card-gw p-4 mb-4 border-0 shadow-sm" style="background-color: var(--gw-surface-light);">
+                <h4 class="fw-bold mb-2">Slogan: Explore. Learn. Protect.</h4>
+                <p class="mb-0 text-muted">
+                    Siswa tidak hanya membaca teori pasif, melainkan menjelajah (*Explore*), memahami prinsip biologis dan ekologis (*Learn*), serta berpartisipasi nyata dalam melestarikan lingkungan (*Protect*).
+                </p>
+            </div>
+
+            <div class="my-5">
+                <h3 class="fw-bold mb-3">Kesesuaian Kurikulum & Capaian Pembelajaran</h3>
+                <p>Green Wetland dirancang selaras dengan Capaian Pembelajaran IPA SMP (Fase D), khususnya pada materi:</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white border rounded-3 h-100">
+                            <h6 class="fw-bold text-success">1. Interaksi Antarorganisme</h6>
+                            <p class="small text-muted mb-0">Rantai makanan, jaring-jaring makanan, piramida ekologi, simbiosis, dan aliran energi dalam ekosistem.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white border rounded-3 h-100">
+                            <h6 class="fw-bold text-primary">2. Keanekaragaman Hayati Indonesia</h6>
+                            <p class="small text-muted mb-0">Spesies endemik, tumbuhan hidrofit rawa, peran satwa langka, dan pelestarian flora fauna khas nusantara.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white border rounded-3 h-100">
+                            <h6 class="fw-bold text-warning">3. Pencemaran & Konservasi Lingkungan</h6>
+                            <p class="small text-muted mb-0">Pencegahan kebakaran gambut, pengurangan sampah plastik perairan, dan restorasi habitat alami.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white border rounded-3 h-100">
+                            <h6 class="fw-bold text-secondary">4. Nilai Kearifan Lokal Kalimantan</h6>
+                            <p class="small text-muted mb-0">Pemanfaatan lestari purun dan kayu galam serta pelestarian habitat Bekantan dan Pesut Mahakam.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-3 bg-white border">
+                <h4 class="fw-bold mb-2">Prinsip Desain & Rekayasa Perangkat Lunak</h4>
+                <p class="text-muted small mb-0">
+                    Aplikasi ini dibangun menggunakan arsitektur modular Django murni, Django Templates, Bootstrap 5, dan basis data SQLite/PostgreSQL-ready. Evaluasi kuis dan penambahan poin pengalaman (XP) dihitung secara otoritatif di sisi server (server-side validation) dengan pencegahan manipulasi duplikasi XP untuk menjamin integritas akademis.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

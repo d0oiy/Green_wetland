@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ module.title }} — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'learning:academy_index' %}">Academy</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Modul {{ module.order }}: {{ module.title }}</li>
+        </ol>
+    </nav>
+
+    <!-- MODULE HERO -->
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white border-0 shadow-sm border-start border-5" style="border-start-color: {{ module.color_theme }} !important;">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge px-3 py-2" style="background-color: {{ module.color_theme }}; color: #ffffff;">Modul {{ module.order }}</span>
+            <span class="text-muted small"><i data-lucide="clock" style="width: 14px; height: 14px; display: inline;"></i> Total {{ module.lessons.count }} Pelajaran</span>
+        </div>
+        <h1 class="display-6 fw-bold mb-3">{{ module.title }}</h1>
+        <p class="lead text-muted mb-4">{{ module.short_description }}</p>
+
+        <!-- Objectives Card -->
+        {% if module.get_objectives_list %}
+            <div class="p-3 rounded-3 bg-light border mb-4">
+                <h6 class="fw-bold mb-2 text-dark"><i data-lucide="target" style="width: 16px; height: 16px; display: inline;" class="text-success"></i> Capaian & Tujuan Pembelajaran:</h6>
+                <ul class="small text-muted ps-3 mb-0">
+                    {% for obj in module.get_objectives_list %}
+                        <li>{{ obj }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <!-- Overall Module Progress -->
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+            <span class="text-muted">Progres Pengerjaan Modul</span>
+            <span class="fw-bold text-success">{{ completion_percent }}% Selesai</span>
+        </div>
+        <div class="progress-gw" style="height: 10px;">
+            <div class="progress-bar" style="width: {{ completion_percent }}%; background-color: {{ module.color_theme }};"></div>
+        </div>
+    </div>
+
+    <!-- LESSONS LIST -->
+    <h3 class="fw-bold mb-3">Daftar Materi Pelajaran</h3>
+    <div class="d-flex flex-column gap-3 mb-5">
+        {% for item in lesson_items %}
+            <div class="card card-gw p-4 bg-white shadow-sm border-0 {% if item.is_completed %}border-start border-4 border-success{% endif %}">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-light text-muted border">Pelajaran {{ item.lesson.order }}</span>
+                            <span class="small text-muted"><i data-lucide="clock" style="width: 14px; height: 14px; display: inline;"></i> {{ item.lesson.estimated_minutes }} Menit</span>
+                            <span class="badge-gw-xp">+{{ item.lesson.xp_reward }} XP</span>
+                        </div>
+                        <h4 class="fw-bold mb-1">{{ item.lesson.title }}</h4>
+                        <p class="small text-muted mb-0">{{ item.lesson.introduction|truncatewords:20 }}</p>
+                    </div>
+
+                    <div class="col-md-4 text-md-end">
+                        {% if item.is_completed %}
+                            <div class="d-inline-flex align-items-center gap-1 text-success fw-bold small me-3">
+                                <i data-lucide="check-circle" style="width: 18px; height: 18px;"></i> Selesai
+                            </div>
+                        {% endif %}
+                        <a href="{{ item.lesson.get_absolute_url }}" class="btn {% if item.is_completed %}btn-gw-outline{% else %}btn-gw-primary{% endif %}">
+                            {% if item.is_completed %}Pelajari Ulang{% else %}Mulai Pelajaran{% endif %} &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- MODULE QUIZ CTA -->
+    {% if module.quizzes.first %}
+        <div class="card card-gw p-4 bg-white border border-warning shadow-sm">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <span class="badge bg-warning-subtle text-warning fw-bold mb-1">Evaluasi Pemahaman</span>
+                    <h4 class="fw-bold mb-1">{{ module.quizzes.first.title }}</h4>
+                    <p class="small text-muted mb-0">{{ module.quizzes.first.description }}</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="{% url 'quizzes:detail' module.quizzes.first.slug %}" class="btn btn-warning fw-bold text-dark">
+                        Ikuti Kuis Modul Ini (+{{ module.quizzes.first.xp_reward }} XP)
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

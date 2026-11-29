@@ -1,0 +1,365 @@
+{% extends 'base.html' %}
+
+{% block title %}Beranda — Green Wetland{% endblock %}
+
+{% block content %}
+<!-- 2. HERO SECTION -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="hero-tag">
+                    <i data-lucide="compass" style="width: 16px; height: 16px;"></i>
+                    Media Edukasi Interaktif Lahan Basah Indonesia
+                </div>
+                <h1 class="hero-title">
+                    Discover the Beauty of Wetlands
+                </h1>
+                <p class="hero-subtitle">
+                    Jelajahi keanekaragaman hayati, kenali kehidupan ekosistem, dan jadilah bagian dari generasi yang menjaga kelestarian lahan basah.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'learning:academy_index' %}" class="btn btn-gw-primary btn-lg px-4 d-inline-flex align-items-center gap-2">
+                        <i data-lucide="play-circle" style="width: 20px; height: 20px;"></i>
+                        <span>Mulai Eksplorasi</span>
+                    </a>
+                    <a href="{% url 'explorer:index' %}" class="btn btn-gw-outline btn-lg px-4 d-inline-flex align-items-center gap-2">
+                        <i data-lucide="book-open" style="width: 20px; height: 20px;"></i>
+                        <span>Kenali Lahan Basah</span>
+                    </a>
+                </div>
+
+                <div class="row g-4 mt-4 pt-3 border-top border-light-subtle">
+                    <div class="col-4">
+                        <div class="h3 fw-bold text-success mb-0">4 Tipe</div>
+                        <div class="small text-muted">Ekosistem Khas</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 fw-bold text-success mb-0">10+ Spesies</div>
+                        <div class="small text-muted">Flora & Fauna Ikonik</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="h3 fw-bold text-success mb-0">Gamifikasi</div>
+                        <div class="small text-muted">XP & Lencana Prestasi</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <!-- Visual Editorial Illustration Card -->
+                <div class="card card-gw p-3 shadow-sm border-0 position-relative overflow-hidden" style="background: #eef3ee;">
+                    <div class="p-3 bg-white rounded-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">Fokus Kalimantan Selatan</span>
+                            <span class="small text-muted"><i data-lucide="map-pin" style="width: 14px; height: 14px; display: inline;"></i> Ramsar Site Indonesia</span>
+                        </div>
+                        <div class="text-center py-4 my-2 rounded-3" style="background: linear-gradient(135deg, #d8e5dc 0%, #ede6db 100%);">
+                            <i data-lucide="trees" style="width: 72px; height: 72px; color: var(--gw-primary);"></i>
+                            <h4 class="mt-3 mb-1 brand-font">Lahan Basah Tropis</h4>
+                            <p class="small text-muted px-3 mb-0">Spons penyerap air raksasa & lumbung karbon alami terbesar di bumi.</p>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between small text-muted mt-3 pt-2 border-top">
+                            <span><i data-lucide="droplet" style="width: 14px; height: 14px; display: inline; color: var(--gw-water-blue);"></i> Ginjal Bumi</span>
+                            <span><i data-lucide="feather" style="width: 14px; height: 14px; display: inline; color: var(--gw-primary);"></i> Koridor Bekantan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. INTRODUCTION SECTION -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-8">
+                <span class="text-success fw-bold text-uppercase small letter-spacing-1">Mengapa Lahan Basah Sangat Penting?</span>
+                <h2 class="display-6 fw-bold mt-2 mb-3">Penjaga Keseimbangan Iklim & Kehidupan</h2>
+                <p class="text-muted lead">
+                    Lahan basah bukan sekadar kawasan berair, melainkan ekosistem penyaring alami yang menyerap polutan, melindungi masyarakat dari banjir dan kekeringan, serta menyimpan cadangan karbon raksasa.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card card-gw h-100 p-4 border-0 bg-light">
+                    <div class="d-inline-flex p-3 rounded-3 bg-white text-success shadow-sm mb-3" style="width: fit-content;">
+                        <i data-lucide="droplets" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <h4>Ginjal Alami Bumi</h4>
+                    <p class="text-muted small mb-0">
+                        Menyaring air dari endapan lumpur, zat beracun, dan limbah kimia sebelum dialirkan ke danau dan lautan terbuka, menyediakan air bersih alami bagi jutaan makhluk hidup.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-gw h-100 p-4 border-0 bg-light">
+                    <div class="d-inline-flex p-3 rounded-3 bg-white text-warning shadow-sm mb-3" style="width: fit-content;">
+                        <i data-lucide="shield" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <h4>Spons Peredam Banjir</h4>
+                    <p class="text-muted small mb-0">
+                        Tanah rawa dan gambut menahan jutaan meter kubik air hujan lebat, memperlambat aliran luapan banjir, dan melepaskan air bersih secara stabil di musim kemarau.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-gw h-100 p-4 border-0 bg-light">
+                    <div class="d-inline-flex p-3 rounded-3 bg-white text-primary shadow-sm mb-3" style="width: fit-content;">
+                        <i data-lucide="globe" style="width: 28px; height: 28px;"></i>
+                    </div>
+                    <h4>Penyimpan Karbon Global</h4>
+                    <p class="text-muted small mb-0">
+                        Satu hektare lahan gambut menyimpan karbon ribuan kali lebih padat dibanding hutan darat, mencegah pelepasan gas rumah kaca yang memicu krisis iklim global.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. WETLAND ECOSYSTEM OVERVIEW -->
+<section class="py-5" style="background-color: var(--gw-bg);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="text-success fw-bold text-uppercase small">Keanekaragaman Bentang Alam</span>
+                <h2 class="fw-bold mt-1 mb-0">4 Tipe Ekosistem Lahan Basah</h2>
+            </div>
+            <a href="{% url 'explorer:index' %}" class="btn btn-gw-outline mt-3 mt-md-0 d-inline-flex align-items-center gap-1">
+                <span>Lihat Semua Spesies</span>
+                <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for hab in habitats %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-gw h-100 p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge" style="background-color: {{ hab.color_code }}; color: #ffffff;">{{ hab.name|truncatechars:18 }}</span>
+                                <i data-lucide="{{ hab.icon_name }}" style="width: 22px; height: 22px; color: {{ hab.color_code }};"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">{{ hab.name }}</h5>
+                            <p class="small text-muted mb-3">{{ hab.description|truncatewords:20 }}</p>
+                        </div>
+                        <a href="{% url 'explorer:habitat_detail' hab.slug %}" class="btn btn-sm btn-outline-secondary w-100 d-flex justify-content-between align-items-center">
+                            <span>Jelajahi Habitat</span>
+                            <i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 5. FEATURED FLORA & FAUNA -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="text-success fw-bold text-uppercase small">Biodiversitas Kalimantan</span>
+            <h2 class="display-6 fw-bold mt-1">Flora & Fauna Pilihan</h2>
+            <p class="text-muted">Kenali satwa endemik langka dan tumbuhan ajaib yang beradaptasi di ekosistem perairan.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for org in featured_organisms %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-gw h-100 p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-light text-dark border">{{ org.category.name }}</span>
+                                <span class="iucn-pill iucn-{{ org.conservation_status|lower }}">{{ org.conservation_status }}</span>
+                            </div>
+                            <h4 class="fw-bold mb-0">{{ org.name }}</h4>
+                            <div class="text-muted small fst-italic mb-2">{{ org.scientific_name }}</div>
+                            <span class="trophic-pill trophic-{{ org.trophic_level }} d-inline-block mb-3">{{ org.get_trophic_level_display }}</span>
+                            <p class="small text-muted mb-3">{{ org.physical_characteristics|truncatewords:18 }}</p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="small text-muted"><i data-lucide="map-pin" style="width: 14px; height: 14px; display: inline;"></i> {{ org.habitat.name }}</span>
+                            <a href="{% url 'explorer:organism_detail' org.slug %}" class="btn btn-sm btn-gw-outline py-1 px-3">Detail</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 6. LEARNING MODULES PREVIEW -->
+<section class="py-5" style="background-color: var(--gw-surface-light);">
+    <div class="container">
+        <div class="row align-items-center mb-4">
+            <div class="col-lg-8">
+                <span class="text-success fw-bold text-uppercase small">Kurikulum Edukasi SMP</span>
+                <h2 class="fw-bold mt-1 mb-0">Wetland Academy</h2>
+                <p class="text-muted mt-2 mb-0">Empat modul pembelajaran terstruktur dengan rangkuman materi sains dan cek pemahaman interaktif.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{% url 'learning:academy_index' %}" class="btn btn-gw-primary">Buka Semua Modul</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for mod in modules %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-gw h-100 p-4 border-0 shadow-sm d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="badge rounded-pill px-3 py-2" style="background-color: {{ mod.color_theme }}; color: #ffffff;">Modul {{ mod.order }}</span>
+                                <i data-lucide="{{ mod.icon }}" style="width: 24px; height: 24px; color: {{ mod.color_theme }};"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">{{ mod.title }}</h5>
+                            <p class="small text-muted mb-3">{{ mod.short_description|truncatewords:16 }}</p>
+                        </div>
+                        <div class="pt-3 border-top">
+                            <div class="small text-muted mb-2"><i data-lucide="book" style="width: 14px; height: 14px; display: inline;"></i> {{ mod.lessons.count }} Pelajaran Interaktif</div>
+                            <a href="{% url 'learning:module_detail' mod.slug %}" class="btn btn-sm btn-gw-outline w-100">Buka Modul</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 7. INTERACTIVE LAB & MINI GAMES TEASER -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="text-success fw-bold text-uppercase small">Visualisasi Interaktif</span>
+                <h2 class="display-6 fw-bold mt-1 mb-3">Ecosystem Lab & Tantangan Game</h2>
+                <p class="text-muted lead mb-4">
+                    Pelajari bagaimana energi mengalir dari matahari ke produsen hingga pemangsa puncak melalui simulasi dinamis laboratorium ekosistem dan uji kemampuanmu di Eco Challenge!
+                </p>
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="p-2 bg-success-subtle text-success rounded-3"><i data-lucide="network" style="width: 20px; height: 20px;"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Rantai & Jaring-Jaring Makanan</h6>
+                            <p class="small text-muted mb-0">Eksplorasi hubungan makan dan dimakan serta peranan trofik setiap organisme.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="p-2 bg-warning-subtle text-warning rounded-3"><i data-lucide="sliders" style="width: 20px; height: 20px;"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Simulasi Keseimbangan Ekosistem</h6>
+                            <p class="small text-muted mb-0">Amati apa yang terjadi jika perairan tercemar atau predator puncak lenyap.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="p-2 bg-primary-subtle text-primary rounded-3"><i data-lucide="gamepad-2" style="width: 20px; height: 20px;"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Eco Challenge Mini Games</h6>
+                            <p class="small text-muted mb-0">Tebak spesies, pasangkan habitat, dan susun rantai makanan untuk memenangkan XP.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'ecosystem:lab_index' %}" class="btn btn-gw-primary">Buka Laboratorium</a>
+                    <a href="{% url 'games:index' %}" class="btn btn-gw-outline">Mainkan Game</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="p-4 rounded-4 border bg-light shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-success"><i data-lucide="activity" style="width: 18px; height: 18px; display: inline;"></i> Cuplikan Aliran Energi Rawa</span>
+                        <span class="badge bg-white text-muted border">4 Tingkat Trofik</span>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="p-3 bg-white rounded-3 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-success-subtle text-success me-2">Tingkat I</span>
+                                <strong>Teratai Merah & Purun</strong>
+                            </div>
+                            <span class="small text-muted">Produsen (Fotosintesis)</span>
+                        </div>
+                        <div class="text-center text-muted"><i data-lucide="arrow-down" style="width: 16px; height: 16px;"></i></div>
+                        <div class="p-3 bg-white rounded-3 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-warning-subtle text-warning me-2">Tingkat II</span>
+                                <strong>Keong Mas & Serangga Air</strong>
+                            </div>
+                            <span class="small text-muted">Konsumen I (Herbivora)</span>
+                        </div>
+                        <div class="text-center text-muted"><i data-lucide="arrow-down" style="width: 16px; height: 16px;"></i></div>
+                        <div class="p-3 bg-white rounded-3 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary-subtle text-primary me-2">Tingkat III</span>
+                                <strong>Burung Bangau Kuntul</strong>
+                            </div>
+                            <span class="small text-muted">Konsumen II (Karnivora)</span>
+                        </div>
+                        <div class="text-center text-muted"><i data-lucide="arrow-down" style="width: 16px; height: 16px;"></i></div>
+                        <div class="p-3 bg-white rounded-3 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-danger-subtle text-danger me-2">Tingkat IV</span>
+                                <strong>Ikan Haruan (Gabus)</strong>
+                            </div>
+                            <span class="small text-muted">Predator Puncak (Apex)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8. CONSERVATION AWARENESS & ECO MISSIONS -->
+<section class="py-5" style="background-color: var(--gw-bg);">
+    <div class="container">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-8">
+                <span class="text-success fw-bold text-uppercase small">Aksi Nyata Pelajar</span>
+                <h2 class="display-6 fw-bold mt-1">Eco Mission: Jaga Bumi Mulai Hari Ini</h2>
+                <p class="text-muted lead">Selesaikan misi konservasi nyata di lingkungan rumah dan sekolahmu, lalu kumpulkan XP dan lencana prestasi.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for mission in missions %}
+                <div class="col-md-4">
+                    <div class="card card-gw h-100 p-4 d-flex flex-column justify-content-between bg-white">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge bg-light text-success border"><i data-lucide="{{ mission.icon_name }}" style="width: 14px; height: 14px; display: inline;"></i> {{ mission.get_category_display }}</span>
+                                <span class="badge-gw-xp">+{{ mission.xp_reward }} XP</span>
+                            </div>
+                            <h5 class="fw-bold mb-2">{{ mission.title }}</h5>
+                            <p class="small text-muted mb-3">{{ mission.learning_objective|truncatewords:20 }}</p>
+                        </div>
+                        <a href="{% url 'missions:detail' mission.slug %}" class="btn btn-sm btn-gw-outline w-100">Ambil Misi Ini</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 9. CALL TO ACTION -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--gw-primary-dark) 0%, #1a3324 100%); color: #ffffff;">
+    <div class="container py-4 text-center">
+        <h2 class="display-6 fw-bold text-white mb-3">Siap Menjadi Wetland Guardian?</h2>
+        <p class="text-white-50 lead mx-auto mb-4" style="max-width: 650px;">
+            Daftarkan dirimu secara gratis, pelajari keanekaragaman hayati lahan basah, uji pengetahuanmu melalui kuis berhadiah XP, dan raih lencana penghargaan tertinggi!
+        </p>
+        {% if not user.is_authenticated %}
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4 text-success fw-bold">Daftar Akun Siswa Sekarang</a>
+                <a href="{% url 'learning:academy_index' %}" class="btn btn-outline-light btn-lg px-4">Lihat Pembelajaran Dulu</a>
+            </div>
+        {% else %}
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-light btn-lg px-4 text-success fw-bold">Buka Dashboard Siswa Saya</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

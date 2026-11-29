@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Hasil Evaluasi: {{ quiz.title }} — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'quizzes:list' %}">Kuis</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'quizzes:detail' quiz.slug %}">{{ quiz.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Hasil Evaluasi</li>
+        </ol>
+    </nav>
+
+    <!-- RESULT SUMMARY BANNER -->
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white shadow-sm border-0 text-center">
+        <div class="p-3 {% if attempt.passed %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-circle d-inline-flex mx-auto mb-3">
+            <i data-lucide="{% if attempt.passed %}award{% else %}alert-triangle{% endif %}" style="width: 56px; height: 56px;"></i>
+        </div>
+
+        <h1 class="display-6 fw-bold mb-1">
+            {% if attempt.passed %}Selamat! Kamu Lulus Kuis{% else %}Kamu Belum Memenuhi Batas Kelulusan{% endif %}
+        </h1>
+        <p class="text-muted lead mb-4">
+            {% if attempt.passed %}
+                Pemahamanmu mengenai materi ekosistem lahan basah sangat membanggakan!
+            {% else %}
+                Jangan berkecil hati! Pelajari kembali materi pelajaran dan coba lagi untuk memperbaiki nilai.
+            {% endif %}
+        </p>
+
+        <!-- Stats Boxes -->
+        <div class="row g-3 justify-content-center mb-4">
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <span class="small text-muted d-block">Nilai Akhir:</span>
+                    <strong class="display-6 fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">{{ attempt.percentage }}%</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <span class="small text-muted d-block">Jawaban Benar:</span>
+                    <strong class="display-6 fw-bold text-dark">{{ attempt.correct_answers }} / {{ attempt.total_questions }}</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-light rounded-3 border">
+                    <span class="small text-muted d-block">Hadiah XP:</span>
+                    <strong class="display-6 fw-bold text-warning">+{{ attempt.xp_awarded }} XP</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'quizzes:take' quiz.slug %}" class="btn btn-gw-outline px-4">
+                Kerjakan Ulang Kuis
+            </a>
+            <a href="{% url 'accounts:dashboard' %}" class="btn btn-gw-primary px-4">
+                Buka Dashboard Siswa
+            </a>
+        </div>
+    </div>
+
+    <!-- DETAILED REVIEW & EXPLANATIONS -->
+    <h3 class="fw-bold mb-4"><i data-lucide="file-text" style="width: 24px; height: 24px; display: inline;" class="text-success"></i> Pembahasan Soal & Kunci Jawaban</h3>
+
+    <div class="d-flex flex-column gap-4 mb-5">
+        {% for item in answers_review %}
+            <div class="card card-gw p-4 bg-white shadow-sm border-0 border-start border-4 {% if item.is_correct %}border-success{% else %}border-danger{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-light text-dark border">Soal No. {{ item.question.order }}</span>
+                    <span class="badge {% if item.is_correct %}bg-success{% else %}bg-danger{% endif %}">
+                        {% if item.is_correct %}Benar (+{{ item.question.points }} Poin){% else %}Salah (0 Poin){% endif %}
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-3">{{ item.question.text }}</h5>
+
+                <!-- User chosen option -->
+                <div class="p-3 rounded-3 mb-2 {% if item.is_correct %}bg-success-subtle text-success border border-success{% else %}bg-danger-subtle text-danger border border-danger{% endif %}">
+                    <strong>Jawaban Kamu:</strong> {{ item.selected_option.text|default:"(Tidak dijawab)" }}
+                </div>
+
+                <!-- Correct option if wrong -->
+                {% if not item.is_correct and item.correct_option %}
+                    <div class="p-3 rounded-3 mb-2 bg-success-subtle text-success border border-success">
+                        <strong>Kunci Jawaban yang Benar:</strong> {{ item.correct_option.text }}
+                    </div>
+                {% endif %}
+
+                <!-- Scientific Explanation -->
+                <div class="p-3 bg-light rounded-3 border mt-2 small text-muted">
+                    <strong class="text-dark d-block mb-1"><i data-lucide="book-open" style="width: 14px; height: 14px; display: inline;"></i> Penjelasan Ilmiah:</strong>
+                    {{ item.explanation }}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

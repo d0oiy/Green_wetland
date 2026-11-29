@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil Siswa — Green Wetland{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="p-3 bg-success-subtle text-success rounded-circle">
+                        <i data-lucide="user-cog" style="width: 32px; height: 32px;"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">Pengaturan Profil Penjelajah</h3>
+                        <p class="text-muted small mb-0">Sesuaikan informasi sekolah dan preferensi belajarmu.</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.full_name.label }}</label>
+                            {{ form.full_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.school_name.label }}</label>
+                            {{ form.school_name }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.grade_level.label }}</label>
+                            {{ form.grade_level }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.avatar_preset.label }}</label>
+                            {{ form.avatar_preset }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.city.label }}</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">{{ form.favorite_wetland_type.label }}</label>
+                            {{ form.favorite_wetland_type }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">{{ form.bio.label }}</label>
+                        {{ form.bio }}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Kembali ke Dashboard</a>
+                        <button type="submit" class="btn btn-gw-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

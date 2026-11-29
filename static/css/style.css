@@ -1,0 +1,369 @@
+/* ==========================================================================
+   GREEN WETLAND — DESIGN SYSTEM CSS
+   Theme: Wetland Ecosystems & Environmental Conservation
+   Palette: Forest Sage (#5D866C), Earth Sand (#C2A68C), Warm Beige (#E6D8C3), Natural White (#F5F5F0)
+   ========================================================================== */
+
+:root {
+    --gw-primary: #5D866C;
+    --gw-primary-dark: #43644f;
+    --gw-primary-light: #7a9f87;
+    --gw-secondary: #C2A68C;
+    --gw-secondary-dark: #9e8065;
+    --gw-secondary-light: #dfccba;
+    --gw-surface: #E6D8C3;
+    --gw-surface-light: #f5ede1;
+    --gw-bg: #F5F5F0;
+    --gw-charcoal: #1E2D24;
+    --gw-text-muted: #5e6d64;
+    --gw-border: #d8cebf;
+    --gw-accent-green: #3E6B48;
+    --gw-peat-amber: #B26E3A;
+    --gw-alert-rust: #A63A2E;
+    --gw-water-blue: #4A7A8C;
+
+    --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Global Reset & Typography */
+body {
+    background-color: var(--gw-bg);
+    color: var(--gw-charcoal);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-font {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--gw-charcoal);
+    letter-spacing: -0.02em;
+}
+
+a {
+    color: var(--gw-primary);
+    text-decoration: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+a:hover {
+    color: var(--gw-primary-dark);
+}
+
+/* Navbar */
+.navbar-gw {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--gw-border);
+    padding: 0.85rem 0;
+}
+
+.navbar-brand-gw {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--gw-primary-dark) !important;
+}
+
+.navbar-brand-tagline {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--gw-secondary-dark);
+    display: block;
+    margin-top: -3px;
+}
+
+.nav-link-gw {
+    font-weight: 600;
+    font-size: 0.925rem;
+    color: var(--gw-charcoal) !important;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 6px;
+}
+
+.nav-link-gw:hover, .nav-link-gw.active {
+    color: var(--gw-primary) !important;
+    background-color: var(--gw-surface-light);
+}
+
+/* Buttons */
+.btn-gw-primary {
+    background-color: var(--gw-primary);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    border: 1px solid var(--gw-primary-dark);
+    border-radius: 8px;
+    padding: 0.6rem 1.35rem;
+    transition: all 0.2s ease;
+}
+
+.btn-gw-primary:hover {
+    background-color: var(--gw-primary-dark);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(93, 134, 108, 0.25);
+}
+
+.btn-gw-secondary {
+    background-color: var(--gw-secondary);
+    color: #1E2D24;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    border: 1px solid var(--gw-secondary-dark);
+    border-radius: 8px;
+    padding: 0.6rem 1.35rem;
+    transition: all 0.2s ease;
+}
+
+.btn-gw-secondary:hover {
+    background-color: var(--gw-secondary-dark);
+    color: #ffffff;
+}
+
+.btn-gw-outline {
+    background-color: transparent;
+    color: var(--gw-primary);
+    border: 1.5px solid var(--gw-primary);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.55rem 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.btn-gw-outline:hover {
+    background-color: var(--gw-primary);
+    color: #ffffff;
+}
+
+/* Badges & Indicators */
+.badge-gw-level {
+    background-color: var(--gw-surface);
+    color: var(--gw-charcoal);
+    border: 1px solid var(--gw-border);
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.badge-gw-xp {
+    background-color: #f7ede2;
+    color: var(--gw-peat-amber);
+    border: 1px solid #ebd0ba;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+}
+
+/* Cards & Surfaces */
+.card-gw {
+    background-color: #ffffff;
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-gw:hover {
+    border-color: var(--gw-primary-light);
+    box-shadow: 0 6px 18px rgba(30, 45, 36, 0.06);
+}
+
+.surface-box {
+    background-color: var(--gw-surface-light);
+    border: 1px solid var(--gw-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(180deg, #ffffff 0%, var(--gw-surface-light) 100%);
+    border-bottom: 1px solid var(--gw-border);
+    padding: 4.5rem 0 3.5rem 0;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #e9f0eb;
+    color: var(--gw-accent-green);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    margin-bottom: 1.25rem;
+    border: 1px solid #c9decb;
+}
+
+.hero-title {
+    font-size: 3rem;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--gw-charcoal);
+    margin-bottom: 1.25rem;
+}
+
+.hero-subtitle {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--gw-text-muted);
+    margin-bottom: 2rem;
+    max-width: 620px;
+}
+
+/* Progress Bar Custom */
+.progress-gw {
+    height: 10px;
+    background-color: var(--gw-surface);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-gw .progress-bar {
+    background-color: var(--gw-primary);
+    border-radius: 10px;
+}
+
+/* Trophic Level Badges */
+.trophic-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.trophic-producer { background-color: #e8f3ec; color: #2e693b; border: 1px solid #badbbd; }
+.trophic-consumer_1 { background-color: #fcf4e8; color: #9c6020; border: 1px solid #ebd4ba; }
+.trophic-consumer_2 { background-color: #eaf1f7; color: #2d5e7d; border: 1px solid #bad3e8; }
+.trophic-consumer_3 { background-color: #faeceb; color: #9c3029; border: 1px solid #ebbdb9; }
+.trophic-decomposer { background-color: #f1edeb; color: #6b5c57; border: 1px solid #d9d0cd; }
+
+/* IUCN Status Pill */
+.iucn-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+}
+.iucn-cr { background-color: #b31d28; color: #ffffff; }
+.iucn-en { background-color: #d95328; color: #ffffff; }
+.iucn-vu { background-color: #d99b28; color: #1e2d24; }
+.iucn-nt { background-color: #3b8a6e; color: #ffffff; }
+.iucn-lc { background-color: #2e7a3d; color: #ffffff; }
+
+/* Interactive Knowledge Check Card */
+.knowledge-check-card {
+    background-color: #fdfcf9;
+    border: 2px dashed var(--gw-secondary);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+/* Game Components */
+.game-option-btn {
+    text-align: left;
+    background-color: #ffffff;
+    border: 1.5px solid var(--gw-border);
+    border-radius: 8px;
+    padding: 0.85rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+    width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+.game-option-btn:hover {
+    border-color: var(--gw-primary);
+    background-color: var(--gw-surface-light);
+}
+
+.game-option-btn.correct {
+    background-color: #e8f5ec !important;
+    border-color: #3E6B48 !important;
+    color: #21542a !important;
+    font-weight: 600;
+}
+
+.game-option-btn.incorrect {
+    background-color: #fbeeed !important;
+    border-color: #A63A2E !important;
+    color: #8c251a !important;
+}
+
+/* Drag & Drop Habitat Matching */
+.habitat-dropzone {
+    border: 2px dashed var(--gw-border);
+    border-radius: 10px;
+    min-height: 130px;
+    padding: 1rem;
+    background-color: #faf9f6;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.habitat-dropzone.dragover {
+    background-color: #edf5ef;
+    border-color: var(--gw-primary);
+}
+
+.draggable-organism-card {
+    background-color: #ffffff;
+    border: 1px solid var(--gw-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    cursor: grab;
+    user-select: none;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.draggable-organism-card:active {
+    cursor: grabbing;
+}
+
+/* Footer */
+.footer-gw {
+    background-color: #17241c;
+    color: #d1d9d4;
+    padding: 4rem 0 2rem 0;
+    margin-top: 5rem;
+    border-top: 4px solid var(--gw-primary);
+}
+
+.footer-gw h5 {
+    color: #ffffff;
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+}
+
+.footer-gw a {
+    color: #b0bfb6;
+}
+
+.footer-gw a:hover {
+    color: #ffffff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.15rem;
+    }
+    .hero-section {
+        padding: 2.5rem 0 2rem 0;
+    }
+}

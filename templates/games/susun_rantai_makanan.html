@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Susun Rantai Makanan — Eco Challenge{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'games:index' %}">Eco Challenge</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Susun Rantai Makanan</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-gw p-4 p-md-5 bg-white shadow-sm border-0">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary fw-bold mb-1">Eco Challenge 3</span>
+                        <h2 class="fw-bold mb-0">Susun Urutan Rantai Makanan</h2>
+                    </div>
+                    <span class="badge-gw-xp fs-6">+50 XP Maksimal</span>
+                </div>
+
+                <div id="chainGameArea">
+                    <div class="alert alert-light border small mb-4">
+                        <strong>Petunjuk:</strong> Rangkai urutan organisme berikut sesuai aliran transfer energi yang benar: mulai dari <strong>Produsen (pembuat energi)</strong> di posisi nomor 1, hingga <strong>Predator Puncak</strong> di posisi terakhir. Gunakan tombol panah <i data-lucide="arrow-up" style="width: 14px; height: 14px; display: inline;"></i> dan <i data-lucide="arrow-down" style="width: 14px; height: 14px; display: inline;"></i> untuk menukar posisi.
+                    </div>
+
+                    <!-- Steps List -->
+                    <div class="d-flex flex-column gap-2 mb-4" id="chainList">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div id="chainFeedback" class="p-3 rounded-3 mb-3 d-none"></div>
+
+                    <div class="d-flex gap-3">
+                        <button type="button" class="btn btn-gw-primary px-4 py-2" onclick="verifyChainOrder()">
+                            Cek Urutan Rantai Makanan
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary px-3 py-2" onclick="shuffleChain()">
+                            Acak Ulang Posisi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Complete State -->
+                <div id="chainCompleteArea" class="text-center py-4 d-none">
+                    <div class="p-3 bg-success-subtle text-success rounded-circle d-inline-flex mb-3">
+                        <i data-lucide="award" style="width: 56px; height: 56px;"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-1">Rantai Makanan Tersusun Sempurna!</h2>
+                    <p class="text-muted">Kamu berhasil membuktikan pemahamanmu mengenai tingkatan trofik ekologi.</p>
+
+                    <div class="p-4 my-4 rounded-3 border bg-light text-center">
+                        <div class="text-muted small">Skor Aliran Energi:</div>
+                        <div class="display-6 fw-bold text-success" id="chainScoreText">100 / 100</div>
+                        <div class="badge-gw-xp fs-6 mt-2" id="chainXpText">+50 XP</div>
+                    </div>
+
+                    <div id="chainServerAlert" class="alert alert-success small mb-4"></div>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="button" class="btn btn-gw-outline px-4" onclick="location.reload()">Mainkan Lagi</button>
+                        <a href="{% url 'games:index' %}" class="btn btn-gw-primary px-4">Daftar Game Lain</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const payload = {{ game_payload_json|safe }};
+let steps = payload.steps ? [...payload.steps] : [];
+
+// Scramble initial steps
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+}
+shuffleArray(steps);
+
+function renderChain() {
+    const list = document.getElementById('chainList');
+    list.innerHTML = '';
+
+    steps.forEach((st, idx) => {
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-3 border bg-light d-flex justify-content-between align-items-center shadow-sm';
+        row.innerHTML = `
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-white text-dark border fs-6 px-3 py-2">#${idx + 1}</span>
+                <div>
+                    <strong class="text-dark d-block">${st.name}</strong>
+                    <span class="smaller text-muted fst-italic">${st.scientific_name}</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-sm btn-white border" onclick="moveStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Geser ke Atas">
+                    <i data-lucide="arrow-up" style="width: 16px; height: 16px;"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-white border" onclick="moveStep(${idx}, 1)" ${idx === steps.length - 1 ? 'disabled' : ''} title="Geser ke Bawah">
+                    <i data-lucide="arrow-down" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+        `;
+        list.appendChild(row);
+    });
+
+    if (window.lucide) window.lucide.createIcons();
+}
+
+function moveStep(idx, direction) {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= steps.length) return;
+    const temp = steps[idx];
+    steps[idx] = steps[targetIdx];
+    steps[targetIdx] = temp;
+    renderChain();
+}
+
+function shuffleChain() {
+    shuffleArray(steps);
+    renderChain();
+}
+
+function verifyChainOrder() {
+    let isCorrect = true;
+    for (let i = 0; i < steps.length; i++) {
+        if (steps[i].step_order !== (i + 1)) {
+            isCorrect = false;
+            break;
+        }
+    }
+
+    const fb = document.getElementById('chainFeedback');
+    fb.classList.remove('d-none');
+
+    if (isCorrect) {
+        fb.className = 'p-3 rounded-3 mb-3 alert alert-success d-block';
+        fb.innerHTML = `<strong>Luar biasa!</strong> Seluruh urutan aliran energi trofik telah benar.`;
+
+        // Submit score 100 to server
+        const csrf = window.getCookie('csrftoken');
+        fetch("{% url 'games:submit_score' 'susun-rantai-makanan' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                score: 100,
+                max_score: 100
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('chainGameArea').classList.add('d-none');
+            document.getElementById('chainCompleteArea').classList.remove('d-none');
+            document.getElementById('chainXpText').innerText = `+${data.xp_awarded} XP`;
+            const alertBox = document.getElementById('chainServerAlert');
+            if (data.xp_awarded > 0) {
+                alertBox.innerHTML = `Hebat! Kamu memperoleh <strong>+${data.xp_awarded} XP</strong>. Total XP sekarang: ${data.new_total_xp}.`;
+            } else {
+                alertBox.innerHTML = `Skor tercatat! Kamu telah mengklaim XP game ini sebelumnya.`;
+            }
+        });
+    } else {
+        fb.className = 'p-3 rounded-3 mb-3 alert alert-danger d-block';
+        fb.innerHTML = `<strong>Urutan Belum Tepat!</strong> Ingat: Aliran rantai makanan harus diawali oleh Produsen (tumbuhan fotosintesis) dan diakhiri oleh Konsumen Puncak (predator puncak). Periksa kembali posisinya!`;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderChain();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Food Web Explorer — Jaring-Jaring Makanan Lahan Basah{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ecosystem:lab_index' %}">Ecosystem Lab</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Food Web Explorer</li>
+        </ol>
+    </nav>
+
+    <div class="card card-gw p-4 p-md-5 mb-5 bg-white shadow-sm border-0">
+        <span class="badge bg-primary-subtle text-primary mb-2" style="width: fit-content;">Kompleksitas Jaring-Jaring Kehidupan</span>
+        <h1 class="display-6 fw-bold mb-2">Food Web Explorer: Jaring-Jaring Makanan Rawa</h1>
+        <p class="lead text-muted mb-4">
+            Rantai makanan di alam tidak berdiri sendiri secara terpisah. Berbagai rantai makanan saling bersilangan membentuk <strong>jaring-jaring makanan (food web)</strong> yang kompleks dan saling menopang kelestarian ekosistem.
+        </p>
+
+        <!-- INTERACTIVE TROPHIC WEB CANVAS -->
+        <div class="p-4 rounded-4 border bg-light position-relative">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <span class="fw-bold text-dark"><i data-lucide="layers" style="width: 18px; height: 18px; display: inline;" class="text-success"></i> Struktur Tingkatan Trofik Lahan Basah</span>
+                <span class="small text-muted">Klik salah satu organisme untuk melihat interaksi ekologisnya</span>
+            </div>
+
+            <!-- TIER 4: APEX PREDATORS -->
+            <div class="mb-4 text-center">
+                <span class="badge bg-danger-subtle text-danger mb-2 px-3 py-1 fw-bold">TINGKAT IV: KONSUMEN PUNCAK (APEX PREDATORS)</span>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    {% for org in apex_predators %}
+                        <div class="card p-3 bg-white border rounded-3 shadow-sm text-center organism-node" style="cursor: pointer; min-width: 170px;" onclick="selectNode('{{ org.slug }}', '{{ org.name }}', 'Konsumen Puncak (Apex)', '{{ org.ecological_role|escapejs }}')">
+                            <i data-lucide="{{ org.svg_icon|default:'shield-alert' }}" class="text-danger mx-auto mb-1" style="width: 28px; height: 28px;"></i>
+                            <strong class="d-block text-dark small">{{ org.name }}</strong>
+                            <span class="smaller text-muted fst-italic">{{ org.scientific_name }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TIER 3: SECONDARY CONSUMERS -->
+            <div class="mb-4 text-center">
+                <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-1 fw-bold">TINGKAT III: KONSUMEN SEKUNDER (KARNIVORA / INSEKTIVORA)</span>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    {% for org in secondary_consumers %}
+                        <div class="card p-3 bg-white border rounded-3 shadow-sm text-center organism-node" style="cursor: pointer; min-width: 170px;" onclick="selectNode('{{ org.slug }}', '{{ org.name }}', 'Konsumen Sekunder', '{{ org.ecological_role|escapejs }}')">
+                            <i data-lucide="{{ org.svg_icon|default:'bird' }}" class="text-primary mx-auto mb-1" style="width: 28px; height: 28px;"></i>
+                            <strong class="d-block text-dark small">{{ org.name }}</strong>
+                            <span class="smaller text-muted fst-italic">{{ org.scientific_name }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TIER 2: PRIMARY CONSUMERS -->
+            <div class="mb-4 text-center">
+                <span class="badge bg-warning-subtle text-warning mb-2 px-3 py-1 fw-bold">TINGKAT II: KONSUMEN PRIMER (HERBIVORA / FOLIVORA)</span>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    {% for org in primary_consumers %}
+                        <div class="card p-3 bg-white border rounded-3 shadow-sm text-center organism-node" style="cursor: pointer; min-width: 170px;" onclick="selectNode('{{ org.slug }}', '{{ org.name }}', 'Konsumen Primer (Herbivora)', '{{ org.ecological_role|escapejs }}')">
+                            <i data-lucide="{{ org.svg_icon|default:'footprints' }}" class="text-warning mx-auto mb-1" style="width: 28px; height: 28px;"></i>
+                            <strong class="d-block text-dark small">{{ org.name }}</strong>
+                            <span class="smaller text-muted fst-italic">{{ org.scientific_name }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TIER 1: PRODUCERS -->
+            <div class="text-center">
+                <span class="badge bg-success-subtle text-success mb-2 px-3 py-1 fw-bold">TINGKAT I: PRODUSEN ALAMI (FOTOSINTESIS SURYA)</span>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    {% for org in producers %}
+                        <div class="card p-3 bg-white border rounded-3 shadow-sm text-center organism-node" style="cursor: pointer; min-width: 150px;" onclick="selectNode('{{ org.slug }}', '{{ org.name }}', 'Produsen Utama (Autotrof)', '{{ org.ecological_role|escapejs }}')">
+                            <i data-lucide="{{ org.svg_icon|default:'plant' }}" class="text-success mx-auto mb-1" style="width: 28px; height: 28px;"></i>
+                            <strong class="d-block text-dark small">{{ org.name }}</strong>
+                            <span class="smaller text-muted fst-italic">{{ org.scientific_name }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Node Inspector Details Box -->
+        <div id="nodeDetailBox" class="mt-4 p-4 rounded-3 border bg-white shadow-sm d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 id="nodeTitle" class="fw-bold mb-0 text-success">Nama Organisme</h4>
+                <span id="nodeTrophic" class="badge bg-light text-dark border">Tingkat Trofik</span>
+            </div>
+            <p id="nodeDescription" class="text-muted mb-0 small"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectNode(slug, name, trophic, role) {
+    const box = document.getElementById('nodeDetailBox');
+    const title = document.getElementById('nodeTitle');
+    const trophicBadge = document.getElementById('nodeTrophic');
+    const desc = document.getElementById('nodeDescription');
+
+    title.innerText = name;
+    trophicBadge.innerText = trophic;
+    desc.innerText = role;
+
+    box.classList.remove('d-none');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+{% endblock %}
