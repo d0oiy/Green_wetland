@@ -17,3 +17,6 @@ db.sqlite3
 # IDE
 .vscode/
 .idea/
+.neon
+node_modules/
+.env.local
